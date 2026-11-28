@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:musicare_metadata_host_sdk/musicare_metadata_host_sdk.dart';
+import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/router/app_routes.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_type.dart';
 

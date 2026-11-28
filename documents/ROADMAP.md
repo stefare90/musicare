@@ -70,13 +70,13 @@ Legend: ✅ implemented · ⬜ to do (feature, fix or idea)
 ✅ Versioned plugin store (`plugins/<type>/<id>/plugin_version_<versionDir>` plus a `data/` dir per plugin): each version is extracted into a fresh, immutable path, a switch only moves the active pointer, `auth.json` stays per plugin, an id with no active version is removed entirely, and retired versions are pruned before the interpreter boots while `data/` and pre-prefix dirs are left alone.
 ✅ Plugin management slots per type: installed/remote manifests, update availability, incompatibility, and update/reinstall/replace flows (replacement logs out and removes only the old code, leaving plugin data untouched, and clears the queue plus the saved index because track ids belong to the provider).
 ✅ Unified setup page for missing or incompatible metadata and audio-source plugins, reached from the bootstrap and settling every pending slot in one pass.
-✅ Metadata plugin engine over the Python wire protocol (`musicare_metadata_host_sdk`), with SemVer compatibility checks and per-plugin persistence.
+✅ Metadata plugin engine over the Python wire protocol (`musicare_host_sdk`, `metadata.dart`), with SemVer compatibility checks and per-plugin persistence.
 ✅ Host-side login form for any plugin type that exposes authentication (`PluginAuthPresenterImpl`), rendering the plugin-provided title, message and per-field help link; browser-based auth opens in the system browser (`url_launcher`).
 ✅ In-app sign-in/sign-out under Settings → Plugins (per-plugin account), with contextual sign-in prompts when a request needs authentication (rendered as a normal state, not an error) and the affected surfaces refreshing on auth change.
 
 ## 🐍 Audio source subsystem (`lib/features/plugin/audio_source/`, `tool/stage_python.sh`)
 ✅ Embedded CPython daemon (`serious_python`) hosting both subsystems as two Flask apps on separate ephemeral ports, with hot plugin loading.
-✅ Audio source plugin engine over the wire protocol (`musicare_audio_host_sdk`), with candidate search and just-in-time stream resolution.
+✅ Audio source plugin engine over the wire protocol (`musicare_host_sdk`, `audio.dart`), with candidate search and just-in-time stream resolution.
 ✅ Reproducible staging script with explicit artifact verification.
 ✅ Verified on Android 15 hardware (Moto G84).
 

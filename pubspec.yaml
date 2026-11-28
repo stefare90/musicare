@@ -42,27 +42,12 @@ dependencies:
     git:
       url: https://github.com/stefare90/musicare_plugin_sdk.git
       path: dart/runtime_host
-      ref: main
-  musicare_metadata_host_sdk:
+      ref: feat/sdk-monolith
+  musicare_host_sdk:
     git:
       url: https://github.com/stefare90/musicare_plugin_sdk.git
-      path: dart/metadata_host_sdk
-      ref: main
-  musicare_audio_host_sdk:
-    git:
-      url: https://github.com/stefare90/musicare_plugin_sdk.git
-      path: dart/audio_host_sdk
-      ref: main
-  musicare_auth_host_sdk:
-    git:
-      url: https://github.com/stefare90/musicare_plugin_sdk.git
-      path: dart/auth_host_sdk
-      ref: main
-  musicare_contract_host_sdk:
-    git:
-      url: https://github.com/stefare90/musicare_plugin_sdk.git
-      path: dart/contract_host_sdk
-      ref: main
+      path: dart/host_sdk
+      ref: feat/sdk-monolith
   http: ^1.6.0
   shared_preferences: ^2.5.6
   archive: ^4.5.2
@@ -150,18 +135,3 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
-
-# The SDK packages live in one git repo but depend on each other through `path:`
-# (pub resolves those to the concrete revision). Mirroring the two leaves at the
-# same branch is what lets the four direct dependencies track `main`.
-dependency_overrides:
-  musicare_auth_host_sdk:
-    git:
-      url: https://github.com/stefare90/musicare_plugin_sdk.git
-      path: dart/auth_host_sdk
-      ref: main
-  musicare_contract_host_sdk:
-    git:
-      url: https://github.com/stefare90/musicare_plugin_sdk.git
-      path: dart/contract_host_sdk
-      ref: main

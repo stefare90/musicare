@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:musicare_metadata_host_sdk/musicare_metadata_host_sdk.dart';
+import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/models/media_type.dart';
 import 'package:music_are/core/theme/theme_extension.dart';
 import 'package:music_are/core/widgets/media/media_cover_image.dart';

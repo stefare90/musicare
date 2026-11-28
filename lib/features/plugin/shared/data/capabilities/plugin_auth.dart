@@ -1,4 +1,4 @@
-import 'package:musicare_auth_host_sdk/musicare_auth_host_sdk.dart'
+import 'package:musicare_host_sdk/auth.dart'
     show Account;
 
 import 'package:music_are/features/plugin/shared/data/models/plugin_auth_state.dart';

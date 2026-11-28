@@ -3,7 +3,7 @@ import 'package:music_are/core/di/injection.dart';
 import 'package:music_are/core/l10n/l10n_extension.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/theme/theme_extension.dart';
-import 'package:musicare_auth_host_sdk/musicare_auth_host_sdk.dart';
+import 'package:musicare_host_sdk/auth.dart';
 
 class PluginAuthFormDialog extends StatefulWidget {
   final String title;

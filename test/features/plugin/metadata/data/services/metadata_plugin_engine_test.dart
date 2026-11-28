@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:music_are/features/plugin/metadata/data/services/metadata_plugin_engine.dart';
 import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptions.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_manifest.dart';
-import 'package:musicare_metadata_host_sdk/musicare_metadata_host_sdk.dart';
+import 'package:musicare_host_sdk/metadata.dart';
 
 ListenEvent testListenEvent() {
   return ListenEvent(
@@ -67,7 +67,7 @@ class FakeMetadataClient extends Fake implements MetadataClient {
 String createPluginDir(
   Directory root, {
   String type = 'metadata',
-  String sdkVersion = packageVersion,
+  String sdkVersion = metadataContractVersion,
   String version = '1.0.0',
 }) {
   final dir = Directory('${root.path}/plugin')..createSync(recursive: true);
@@ -158,7 +158,7 @@ void main() {
             'type': 'audioSource',
             'name': 'x',
             'version': '1.0.0',
-            'pluginSdkVersion': packageVersion,
+            'pluginSdkVersion': metadataContractVersion,
             'author': 'x',
             'description': 'x',
           }),

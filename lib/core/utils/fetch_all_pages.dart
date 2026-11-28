@@ -1,4 +1,4 @@
-import 'package:musicare_metadata_host_sdk/musicare_metadata_host_sdk.dart';
+import 'package:musicare_host_sdk/metadata.dart';
 
 Future<List<Track>> fetchAllPages(
   Future<PaginatedResult<Track>> Function(int offset, int limit) loader,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:musicare_metadata_host_sdk/musicare_metadata_host_sdk.dart';
-import 'package:musicare_metadata_host_sdk/metadata/models/image.dart' as sdk;
+import 'package:musicare_host_sdk/metadata.dart';
+import 'package:musicare_host_sdk/metadata.dart' as sdk;
 import 'package:music_are/core/l10n/l10n_extension.dart';
 import 'package:music_are/core/models/media_type.dart';
 import 'package:music_are/core/utils/media_type_localizer.dart';

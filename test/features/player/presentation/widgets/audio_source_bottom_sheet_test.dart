@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:musicare_metadata_host_sdk/musicare_metadata_host_sdk.dart';
+import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/core/l10n/app_localizations.dart';
 import 'package:music_are/core/widgets/bottom_sheets/audio_source_bottom_sheet.dart';
 import 'package:music_are/features/player/presentation/cubit/candidates_state.dart';
 import 'package:music_are/features/player/presentation/cubit/player_cubit.dart';
 import 'package:music_are/features/player/presentation/cubit/player_state.dart';
-import 'package:musicare_audio_host_sdk/musicare_audio_host_sdk.dart';
+import 'package:musicare_host_sdk/audio.dart';
 
 class MockPlayerCubit extends Mock implements PlayerCubit {}
 

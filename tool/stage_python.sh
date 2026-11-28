@@ -1,7 +1,7 @@
 #!/bin/bash
-# Stages the flat Python app (both engines + the shared plugin_runtime package + both
-# plugin SDKs + the unified main.py) from the musicare_plugin_sdk repository and packages
-# it into the Flutter assets that serious_python runs on the device.
+# Stages the flat Python app (both engines + the shared plugin_runtime package + the four
+# contract/SDK packages + the unified main.py) from the musicare_plugin_sdk repository and
+# packages it into the Flutter assets that serious_python runs on the device.
 #
 # Staging only: it does not build the app. Use ./tool/build.sh [debug|release].
 #
@@ -31,7 +31,7 @@ echo "=================================================="
 # dependency). Prefer the workspace checkout, then fall back to the pub-cache clone.
 PLATFORM_DIR=""
 for CANDIDATE in "$ROOT_DIR/../musicare_plugin_sdk" "$ROOT_DIR/../../musicare_plugin_sdk"; do
-  if [ -f "$CANDIDATE/python/main.py" ]; then
+  if [ -f "$CANDIDATE/python/runtime/main.py" ]; then
     PLATFORM_DIR=$(realpath "$CANDIDATE")
     break
   fi
@@ -40,7 +40,7 @@ done
 if [ -z "$PLATFORM_DIR" ]; then
   PUB_CACHE_DIR=$(find "$HOME/.pub-cache/git" -maxdepth 1 -type d \
     -name "musicare_plugin_sdk-*" 2>/dev/null | head -n 1)
-  if [ -n "$PUB_CACHE_DIR" ] && [ -f "$PUB_CACHE_DIR/python/main.py" ]; then
+  if [ -n "$PUB_CACHE_DIR" ] && [ -f "$PUB_CACHE_DIR/python/runtime/main.py" ]; then
     PLATFORM_DIR="$PUB_CACHE_DIR"
   fi
 fi
@@ -56,22 +56,40 @@ echo "Found plugin platform at: $PLATFORM_DIR"
 echo "=================================================="
 echo "2. Staging the SeriousPython host runtime ($PLATFORM)"
 echo "=================================================="
+STAGING_SOURCES=(
+  python/runtime/main.py
+  python/runtime/plugin_runtime
+  python/runtime/audio/audio_engine.py
+  python/runtime/metadata/metadata_engine.py
+  python/sdk/musicare_plugin_contract
+  python/sdk/musicare_plugin_auth
+  python/sdk/musicare_audio_plugin_sdk
+  python/sdk/musicare_metadata_plugin_sdk
+)
+for SOURCE in "${STAGING_SOURCES[@]}"; do
+  if [ ! -e "$PLATFORM_DIR/$SOURCE" ]; then
+    echo "❌ Error: staging source missing: $PLATFORM_DIR/$SOURCE"
+    exit 1
+  fi
+done
+
 rm -rf build/python-app build/site-packages build/host_staging
 mkdir -p build/python-app build/site-packages build/host_staging
 
-cp "$PLATFORM_DIR/python/main.py" build/host_staging/main.py
-cp -r "$PLATFORM_DIR/python/plugin_runtime" build/host_staging/plugin_runtime
-cp "$PLATFORM_DIR/python/audio/host_runtime/audio_engine.py" \
+cp "$PLATFORM_DIR/python/runtime/main.py" build/host_staging/main.py
+cp -r "$PLATFORM_DIR/python/runtime/plugin_runtime" build/host_staging/plugin_runtime
+cp "$PLATFORM_DIR/python/runtime/audio/audio_engine.py" \
   build/host_staging/audio_engine.py
-cp "$PLATFORM_DIR/python/metadata/host_runtime/metadata_engine.py" \
+cp "$PLATFORM_DIR/python/runtime/metadata/metadata_engine.py" \
   build/host_staging/metadata_engine.py
-cp -r "$PLATFORM_DIR/python/audio/plugin_sdk/musicare_audio_plugin_sdk" \
+# The domain SDKs import these two at module level: copy them first.
+cp -r "$PLATFORM_DIR/python/sdk/musicare_plugin_contract" \
   build/host_staging/
-cp -r "$PLATFORM_DIR/python/metadata/plugin_sdk/musicare_metadata_plugin_sdk" \
+cp -r "$PLATFORM_DIR/python/sdk/musicare_plugin_auth" \
   build/host_staging/
-cp -r "$PLATFORM_DIR/python/plugin_contract/musicare_plugin_contract" \
+cp -r "$PLATFORM_DIR/python/sdk/musicare_audio_plugin_sdk" \
   build/host_staging/
-cp -r "$PLATFORM_DIR/python/plugin_auth/musicare_plugin_auth" \
+cp -r "$PLATFORM_DIR/python/sdk/musicare_metadata_plugin_sdk" \
   build/host_staging/
 
 export SERIOUS_PYTHON_SITE_PACKAGES="$ROOT_DIR/build/site-packages"
@@ -82,7 +100,7 @@ export SERIOUS_PYTHON_APP="$ROOT_DIR/build/python-app"
 dart run serious_python:main package build/host_staging \
   -p "$PLATFORM" \
   --requirements=-r \
-  --requirements="$PLATFORM_DIR/python/metadata/host_runtime/requirements.txt" \
+  --requirements="$PLATFORM_DIR/python/runtime/metadata/requirements.txt" \
   --compile-packages \
   --cleanup-packages
 
@@ -109,7 +127,7 @@ for SDK in "${SDK_DIRS[@]}"; do
   fi
 done
 
-RUNTIME_FILES=(plugin_runtime/__init__.py plugin_runtime/loader.py plugin_runtime/http.py)
+RUNTIME_FILES=(plugin_runtime/__init__.py plugin_runtime/auth.py plugin_runtime/loader.py plugin_runtime/http.py)
 for FILE in "${RUNTIME_FILES[@]}"; do
   if [ ! -s "build/python-app/$FILE" ]; then
     STAGING_ERRORS+=("build/python-app/$FILE is missing or empty")

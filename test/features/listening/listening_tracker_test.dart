@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:musicare_metadata_host_sdk/musicare_metadata_host_sdk.dart';
+import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/features/listening/data/services/listen_sink.dart';
 import 'package:music_are/features/listening/data/services/listening_tracker.dart';
 import 'package:music_are/features/player/data/models/playback_data.dart';

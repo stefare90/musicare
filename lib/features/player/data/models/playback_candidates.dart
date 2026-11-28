@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:musicare_audio_host_sdk/musicare_audio_host_sdk.dart';
+import 'package:musicare_host_sdk/audio.dart';
 
 @immutable
 class PlaybackCandidates {

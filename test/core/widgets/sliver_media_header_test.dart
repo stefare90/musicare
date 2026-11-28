@@ -5,7 +5,7 @@ import 'package:music_are/core/models/media_type.dart';
 import 'package:music_are/core/widgets/media/sliver_media_header.dart';
 import 'package:music_are/core/widgets/media/media_cover_image.dart';
 import 'package:music_are/core/l10n/app_localizations.dart';
-import 'package:musicare_metadata_host_sdk/metadata/models/image.dart' as sdk;
+import 'package:musicare_host_sdk/metadata.dart' as sdk;
 
 void main() {
   Widget buildTestableWidget({required SliverMediaHeader child}) {

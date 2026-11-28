@@ -5,7 +5,7 @@ import 'package:music_are/core/l10n/app_localizations.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/widgets/notice_listener.dart';
 import 'package:music_are/features/plugin/shared/presentation/widgets/plugin_auth_form_dialog.dart';
-import 'package:musicare_auth_host_sdk/musicare_auth_host_sdk.dart';
+import 'package:musicare_host_sdk/auth.dart';
 
 import '../../../../../helpers/error_presentation_test_helpers.dart';
 

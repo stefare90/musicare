@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
-import 'package:musicare_metadata_host_sdk/musicare_metadata_host_sdk.dart';
+import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/features/player/data/models/playback_candidates.dart';
 import 'package:music_are/features/player/data/models/playback_pending.dart';
 import 'package:music_are/features/player/data/models/playback_processing_state.dart';
 import 'package:music_are/features/player/data/models/playback_queue.dart';
-import 'package:musicare_audio_host_sdk/musicare_audio_host_sdk.dart';
+import 'package:musicare_host_sdk/audio.dart';
 
 @immutable
 class PlaybackData {

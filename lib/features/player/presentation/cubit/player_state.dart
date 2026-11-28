@@ -1,10 +1,10 @@
-import 'package:musicare_metadata_host_sdk/musicare_metadata_host_sdk.dart';
+import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/features/player/data/models/playback_data.dart';
 import 'package:music_are/features/player/data/models/playback_processing_state.dart';
 import 'package:music_are/features/player/presentation/cubit/candidates_state.dart';
 import 'package:music_are/features/player/presentation/cubit/pending_state.dart';
 import 'package:music_are/features/player/presentation/cubit/queue_state.dart';
-import 'package:musicare_audio_host_sdk/musicare_audio_host_sdk.dart';
+import 'package:musicare_host_sdk/audio.dart';
 
 class PlayerState {
   final QueueState queue;

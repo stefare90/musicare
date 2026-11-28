@@ -6,7 +6,7 @@ import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptio
 import 'package:music_are/features/plugin/shared/data/models/plugin_manifest.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_type.dart';
 import 'package:music_are/features/plugin/shared/data/services/plugin_storage.dart';
-import 'package:musicare_metadata_host_sdk/musicare_metadata_host_sdk.dart';
+import 'package:musicare_host_sdk/metadata.dart';
 
 class MetadataPluginLifecycle implements PluginLifecycle {
   MetadataPluginLifecycle(this._engine, this._storage);
@@ -27,7 +27,7 @@ class MetadataPluginLifecycle implements PluginLifecycle {
   Stream<PluginLifecycleState> get changes => _changes.stream;
 
   @override
-  String get hostSdkVersion => packageVersion;
+  String get hostSdkVersion => metadataContractVersion;
 
   @override
   bool isCompatible(PluginManifest manifest) => _engine.isCompatible(manifest);

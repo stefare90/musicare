@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:music_are/core/l10n/app_localizations.dart';
 import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptions.dart';
 import 'package:music_are/features/plugin/shared/presentation/services/plugin_auth_presenter.dart';
-import 'package:musicare_auth_host_sdk/musicare_auth_host_sdk.dart';
+import 'package:musicare_host_sdk/auth.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 

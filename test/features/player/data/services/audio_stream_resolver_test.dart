@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:musicare_metadata_host_sdk/musicare_metadata_host_sdk.dart';
-import 'package:musicare_metadata_host_sdk/metadata/models/image.dart' as sdk;
+import 'package:musicare_host_sdk/metadata.dart';
+import 'package:musicare_host_sdk/metadata.dart' as sdk;
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/features/player/data/services/audio_stream_resolver.dart';
 import 'package:music_are/features/plugin/audio_source/data/services/audio_source_plugin_engine.dart';
 import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptions.dart';
-import 'package:musicare_audio_host_sdk/musicare_audio_host_sdk.dart';
+import 'package:musicare_host_sdk/audio.dart';
 
 class MockAudioSourcePluginEngine extends Mock
     implements AudioSourcePluginEngine {}

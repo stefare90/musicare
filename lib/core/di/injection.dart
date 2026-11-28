@@ -1,5 +1,5 @@
 import 'package:get_it/get_it.dart';
-import 'package:musicare_metadata_host_sdk/musicare_metadata_host_sdk.dart';
+import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/errors/error_presentation.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/errors/app_error_presentation.dart';
@@ -39,7 +39,7 @@ import 'package:music_are/features/plugin/metadata/data/services/metadata_plugin
 import 'package:music_are/features/plugin/metadata/data/services/metadata_plugin_lifecycle.dart';
 import 'package:music_are/features/plugin/shared/data/services/plugin_auth_controller.dart';
 import 'package:music_are/features/plugin/shared/presentation/services/plugin_auth_presenter.dart';
-import 'package:musicare_audio_host_sdk/musicare_audio_host_sdk.dart';
+import 'package:musicare_host_sdk/audio.dart';
 import 'package:musicare_runtime_host/musicare_runtime_host.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

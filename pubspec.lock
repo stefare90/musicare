@@ -485,48 +485,21 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.5"
-  musicare_audio_host_sdk:
+  musicare_host_sdk:
     dependency: "direct main"
     description:
-      path: "dart/audio_host_sdk"
-      ref: main
-      resolved-ref: "839a6accec0b91ef153dc9554eb67a2ffa48c441"
-      url: "https://github.com/stefare90/musicare_plugin_sdk.git"
-    source: git
-    version: "2.0.0"
-  musicare_auth_host_sdk:
-    dependency: "direct main"
-    description:
-      path: "dart/auth_host_sdk"
-      ref: main
-      resolved-ref: "839a6accec0b91ef153dc9554eb67a2ffa48c441"
+      path: "dart/host_sdk"
+      ref: "feat/sdk-monolith"
+      resolved-ref: c628fde1ae7e8b4888a14dca894e72d9bc425b90
       url: "https://github.com/stefare90/musicare_plugin_sdk.git"
     source: git
     version: "1.0.0"
-  musicare_contract_host_sdk:
-    dependency: "direct main"
-    description:
-      path: "dart/contract_host_sdk"
-      ref: main
-      resolved-ref: "839a6accec0b91ef153dc9554eb67a2ffa48c441"
-      url: "https://github.com/stefare90/musicare_plugin_sdk.git"
-    source: git
-    version: "1.0.0"
-  musicare_metadata_host_sdk:
-    dependency: "direct main"
-    description:
-      path: "dart/metadata_host_sdk"
-      ref: main
-      resolved-ref: "839a6accec0b91ef153dc9554eb67a2ffa48c441"
-      url: "https://github.com/stefare90/musicare_plugin_sdk.git"
-    source: git
-    version: "8.0.0"
   musicare_runtime_host:
     dependency: "direct main"
     description:
       path: "dart/runtime_host"
-      ref: main
-      resolved-ref: c60f01cc69bab0a5ece338c02b712c065caa6e64
+      ref: "feat/sdk-monolith"
+      resolved-ref: c628fde1ae7e8b4888a14dca894e72d9bc425b90
       url: "https://github.com/stefare90/musicare_plugin_sdk.git"
     source: git
     version: "0.0.1"

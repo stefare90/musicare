@@ -9,7 +9,7 @@ import 'package:music_are/features/player/data/models/playback_queue.dart';
 import 'package:music_are/features/player/data/models/playback_repeat_mode.dart';
 import 'package:music_are/features/player/data/services/audio_handler.dart';
 import 'package:music_are/features/player/data/services/audio_player_service.dart';
-import 'package:musicare_metadata_host_sdk/musicare_metadata_host_sdk.dart';
+import 'package:musicare_host_sdk/metadata.dart';
 
 class MockAudioPlayerService extends Mock implements AudioPlayerService {}
 
