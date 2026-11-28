@@ -489,7 +489,7 @@ packages:
     dependency: "direct main"
     description:
       path: "dart/host_sdk"
-      ref: "feat/sdk-monolith"
+      ref: main
       resolved-ref: c628fde1ae7e8b4888a14dca894e72d9bc425b90
       url: "https://github.com/stefare90/musicare_plugin_sdk.git"
     source: git
@@ -498,7 +498,7 @@ packages:
     dependency: "direct main"
     description:
       path: "dart/runtime_host"
-      ref: "feat/sdk-monolith"
+      ref: main
       resolved-ref: c628fde1ae7e8b4888a14dca894e72d9bc425b90
       url: "https://github.com/stefare90/musicare_plugin_sdk.git"
     source: git
