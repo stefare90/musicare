@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/services/preferences_service.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_type.dart';
 import 'package:music_are/features/plugin/shared/data/services/plugin_runtime_boot.dart';
@@ -65,13 +66,17 @@ void main() {
     pingInterval: const Duration(milliseconds: 5),
   );
 
-  PluginRuntimeBoot bootWith(_FakeLauncher launcher, {PluginStorage? store}) =>
-      PluginRuntimeBoot(
-        host: hostWith(launcher),
-        preferences: preferences,
-        storage: store ?? storage,
-        processId: () => 42,
-      );
+  PluginRuntimeBoot bootWith(
+    _FakeLauncher launcher, {
+    PluginStorage? store,
+    AppLog? log,
+  }) => PluginRuntimeBoot(
+    host: hostWith(launcher),
+    preferences: preferences,
+    storage: store ?? storage,
+    processId: () => 42,
+    log: log,
+  );
 
   Directory version(String id, String versionDir) {
     final dir = Directory(
@@ -220,11 +225,15 @@ void main() {
 
   test('an unreadable session is ignored, not fatal', () async {
     await preferences.setRuntimeSession('not json');
+    final log = AppLog();
 
     final launcher = _FakeLauncher();
-    final ports = await bootWith(launcher).start();
+    final ports = await bootWith(launcher, log: log).start();
 
     expect(launcher.calls, 1);
     expect(ports.portOf(Subsystem.metadata), greaterThan(0));
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.runtime);
+    expect(entry.level, AppLogLevel.warn);
   });
 }

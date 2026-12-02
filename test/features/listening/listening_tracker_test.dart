@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musicare_host_sdk/metadata.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/features/listening/data/services/listen_sink.dart';
 import 'package:music_are/features/listening/data/services/listening_tracker.dart';
 import 'package:music_are/features/player/data/models/playback_data.dart';
@@ -281,9 +282,11 @@ void main() {
         () async {
       final failing = RecordingSink()..error = Exception('broken sink');
       final healthy = RecordingSink();
+      final log = AppLog();
       final isolated = ListeningTracker(
         playback: controller.stream,
         sinks: [failing, healthy],
+        log: log,
       )..start();
       addTearDown(isolated.dispose);
 
@@ -291,6 +294,9 @@ void main() {
 
       expect(healthy.playingNow, hasLength(1));
       expect(healthy.events, isNotEmpty);
+      final entry = log.snapshot().single;
+      expect(entry.area, AppLogArea.metadata);
+      expect(entry.level, AppLogLevel.error);
     });
 
     test('after dispose no event is delivered', () async {

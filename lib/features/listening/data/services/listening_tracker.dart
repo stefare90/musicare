@@ -1,15 +1,19 @@
 import 'dart:async';
 import 'dart:collection';
 import 'package:clock/clock.dart';
-import 'package:flutter/foundation.dart';
 import 'package:musicare_host_sdk/metadata.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/features/listening/data/services/listen_sink.dart';
 import 'package:music_are/features/player/data/models/playback_data.dart';
 import 'package:music_are/features/player/data/models/playback_processing_state.dart';
 
 class ListeningTracker {
-  ListeningTracker({required this._playback, required List<ListenSink> sinks})
-    : _sinks = List.unmodifiable(sinks);
+  ListeningTracker({
+    required this._playback,
+    required List<ListenSink> sinks,
+    AppLog? log,
+  }) : _sinks = List.unmodifiable(sinks),
+       _log = log ?? AppLog.instance;
 
   void start() {
     _subscription ??= _playback.listen(_onPlayback);
@@ -31,6 +35,7 @@ class ListeningTracker {
 
   final Stream<PlaybackData> _playback;
   final List<ListenSink> _sinks;
+  final AppLog _log;
   final LinkedHashSet<String> _sent = LinkedHashSet<String>();
   StreamSubscription<PlaybackData>? _subscription;
 
@@ -137,7 +142,7 @@ class ListeningTracker {
     try {
       await sink.submit(event);
     } catch (error) {
-      debugPrint('listening: sink failed ($error)');
+      _log.error(AppLogArea.metadata, 'Listen sink failed', error: error);
     }
   }
 

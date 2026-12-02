@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:musicare_host_sdk/metadata.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/features/plugin/metadata/data/services/metadata_history_sink.dart';
 import 'package:music_are/features/plugin/metadata/data/services/metadata_plugin_engine.dart';
 import 'package:music_are/features/plugin/metadata/presentation/cubit/user_cubit.dart';
@@ -64,6 +65,7 @@ void main() {
   late MockMetadataPlugin plugin;
   late MockListen listen;
   late FakeUserSession user;
+  late AppLog log;
   late MetadataHistorySink sink;
 
   setUpAll(() => registerFallbackValue(testEvent()));
@@ -73,7 +75,8 @@ void main() {
     plugin = MockMetadataPlugin();
     listen = MockListen();
     user = FakeUserSession();
-    sink = MetadataHistorySink(engine, user);
+    log = AppLog();
+    sink = MetadataHistorySink(engine, user, log: log);
 
     when(() => engine.metadata).thenReturn(plugin);
     when(() => engine.metadataManifest).thenReturn(manifest('plugin.one'));
@@ -115,6 +118,10 @@ void main() {
     await sink.submit(testEvent());
 
     verify(() => listen.record(any())).called(1);
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.metadata);
+    expect(entry.level, AppLogLevel.warn);
+    expect(entry.message, contains('plugin.one'));
   });
 
   test('retries once the plugin changes', () async {
@@ -142,6 +149,9 @@ void main() {
     await sink.submit(testEvent());
 
     verify(() => listen.record(any())).called(2);
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.metadata);
+    expect(entry.level, AppLogLevel.error);
   });
 
   test('a failure never escapes the sink', () async {

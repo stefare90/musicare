@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/services/preferences_service.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_type.dart';
 import 'package:music_are/features/plugin/shared/data/services/plugin_storage.dart';
@@ -29,12 +29,16 @@ class PluginRuntimeBoot {
     required this.storage,
     Future<bool> Function(int port)? ping,
     int? Function()? processId,
+    AppLog? log,
   }) : _ping = ping ?? _pingOverHttp,
-       _processId = processId ?? (() => pid);
+       _processId = processId ?? (() => pid),
+       _log = log ?? AppLog.instance;
 
   final RuntimeHost host;
   final PreferencesService preferences;
   final PluginStorage storage;
+
+  final AppLog _log;
 
   final Future<bool> Function(int port) _ping;
   final int? Function() _processId;
@@ -109,7 +113,11 @@ class PluginRuntimeBoot {
       if (ports.length != host.subsystems.length) return null;
       return _RuntimeSession(pid: pid, ports: ports);
     } on FormatException catch (error) {
-      debugPrint('runtime: ignoring an unreadable session ($error)');
+      _log.warn(
+        AppLogArea.runtime,
+        'Ignoring an unreadable runtime session',
+        error: error,
+      );
       return null;
     }
   }
