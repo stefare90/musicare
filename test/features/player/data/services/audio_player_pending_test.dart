@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/features/player/data/models/pending_source.dart';
@@ -73,6 +74,7 @@ void main() {
     late MockAudioPlayerDriver mockDriver;
     late MockAudioStreamResolver mockResolver;
     late AudioPlayerService service;
+    late AppLog log;
 
     late StreamController<PlaybackProcessingState> processingController;
     late StreamController<bool> playingController;
@@ -135,7 +137,13 @@ void main() {
         ),
       );
 
-      service = AudioPlayerService(driver: mockDriver, resolver: mockResolver);
+      log = AppLog.instance;
+
+      log.clear();
+      service = AudioPlayerService(
+        driver: mockDriver,
+        resolver: mockResolver,
+      );
     });
 
     tearDown(() async {
@@ -277,6 +285,11 @@ void main() {
         expect(service.playbackData.queue.length, equals(5));
         expect(service.playbackData.pending.error, isA<PendingLoadException>());
         expect(service.playbackData.pending.nextOffset, equals(5));
+        final entry = log.snapshot().single;
+        expect(entry.area, AppLogArea.player);
+        expect(entry.level, AppLogLevel.error);
+        expect(entry.message, 'Queue page load failed (offset 5)');
+        expect(entry.stack, isNotNull);
 
         await service.skipToIndex(4);
         await settle();

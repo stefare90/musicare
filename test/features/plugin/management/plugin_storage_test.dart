@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptions.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_type.dart';
 import 'package:music_are/features/plugin/shared/data/services/plugin_storage.dart';
@@ -14,9 +15,12 @@ void main() {
 
   late Directory tempDir;
   late PluginStorage storage;
+  late AppLog log;
 
   setUp(() {
     tempDir = Directory.systemTemp.createTempSync('plugin_storage_test_');
+    log = AppLog.instance;
+    log.clear();
     storage = PluginStorage(appDir: () async => tempDir);
   });
 
@@ -91,6 +95,25 @@ void main() {
           ?.version,
       '4.0.1',
     );
+  });
+
+  test('logs an unreadable manifest', () async {
+    final dir = Directory(versionDir('test.plugin', '1.0.0'))
+      ..createSync(recursive: true);
+    File('${dir.path}/plugin.json').writeAsStringSync('{not json');
+
+    final manifest = await storage.installed(
+      PluginType.metadata,
+      'test.plugin',
+      '${prefix}1.0.0',
+    );
+
+    expect(manifest, isNull);
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.plugin);
+    expect(entry.level, AppLogLevel.warn);
+    expect(entry.message, contains('plugin.json'));
+    expect(entry.stack, isNotNull);
   });
 
   test('install extracts into a prefixed version dir and removes the staging', () async {

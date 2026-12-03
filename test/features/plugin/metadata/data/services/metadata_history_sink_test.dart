@@ -75,8 +75,9 @@ void main() {
     plugin = MockMetadataPlugin();
     listen = MockListen();
     user = FakeUserSession();
-    log = AppLog();
-    sink = MetadataHistorySink(engine, user, log: log);
+    log = AppLog.instance;
+    log.clear();
+    sink = MetadataHistorySink(engine, user);
 
     when(() => engine.metadata).thenReturn(plugin);
     when(() => engine.metadataManifest).thenReturn(manifest('plugin.one'));

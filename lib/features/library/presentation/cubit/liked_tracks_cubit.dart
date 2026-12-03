@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/cubit/safe_cubit.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/models/section_state.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/library/presentation/cubit/liked_tracks_state.dart';
@@ -58,9 +59,15 @@ class LikedTracksCubit extends SafeCubit<LikedTracksState> {
     try {
       final result = await _library.savedTracks(offset: 0, limit: _pageSize);
       emit(state.copyWith(tracks: SectionState.success(result)));
-    } catch (e) {
-      emit(state.copyWith(tracks: SectionState.error(e, state.tracks.data)));
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Liked tracks failed',
+        error: error,
+        stack: stack,
+      );
+      emit(state.copyWith(tracks: SectionState.error(error, state.tracks.data)));
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     } finally {
       _isLoading = false;
     }
@@ -82,9 +89,15 @@ class LikedTracksCubit extends SafeCubit<LikedTracksState> {
         limit: _pageSize,
       );
       emit(state.copyWith(tracks: SectionState.success(combined)));
-    } catch (e) {
-      emit(state.copyWith(tracks: SectionState.error(e, current.data)));
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Liked tracks load more failed',
+        error: error,
+        stack: stack,
+      );
+      emit(state.copyWith(tracks: SectionState.error(error, current.data)));
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     }
   }
 

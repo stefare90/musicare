@@ -2,7 +2,7 @@ import 'dart:collection';
 
 enum AppLogLevel { debug, info, warn, error }
 
-enum AppLogArea { runtime, plugin, auth, metadata, audio, player, ui }
+enum AppLogArea { runtime, plugin, auth, metadata, audio, player, update, ui }
 
 class AppLogEntry {
   const AppLogEntry({
@@ -115,6 +115,12 @@ class AppLog {
     if (_entries.length == capacity) _entries.removeFirst();
     _entries.add(entry);
   }
+
+  void clear() {
+    _entries.clear();
+  }
+
+  static String redact(String text) => _redact(text);
 
   static String _sanitize(Object value, int maxLength) {
     final redacted = _redact(_text(value));

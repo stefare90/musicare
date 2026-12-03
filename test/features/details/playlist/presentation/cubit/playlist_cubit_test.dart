@@ -3,6 +3,7 @@ import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/media_repository.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/playlist_repository.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/details/playlist/presentation/cubit/playlist_cubit.dart';
 import 'package:music_are/features/details/playlist/presentation/cubit/playlist_state.dart';
@@ -27,6 +28,7 @@ void main() {
     late MockPlaylistService mockPlaylistService;
     late NoticeBus noticeBus;
     late TestUserCubit savedMedia;
+    late AppLog log;
     late PlaylistCubit cubit;
 
     final testPlaylist = Playlist(
@@ -62,6 +64,8 @@ void main() {
 
       noticeBus = NoticeBus();
       savedMedia = TestUserCubit(testUserState());
+      log = AppLog.instance;
+      log.clear();
       cubit = PlaylistCubit(
         MediaRepository(mockPluginEngine),
         PlaylistRepository(mockPluginEngine),
@@ -95,6 +99,11 @@ void main() {
       );
 
       await cubit.loadPlaylist(testPlaylist);
+
+      final entry = log.snapshot().single;
+      expect(entry.area, AppLogArea.metadata);
+      expect(entry.level, AppLogLevel.warn);
+      expect(entry.message, contains('pl1'));
     });
 
     test('loadPlaylist fetches playlist tracks successfully', () async {
@@ -206,6 +215,9 @@ void main() {
         expect(cubit.state, isA<PlaylistLoadMoreErrorState>());
         final errorState = cubit.state as PlaylistLoadMoreErrorState;
         expect(errorState.tracks.items.length, equals(1));
+        final entry = log.snapshot().single;
+        expect(entry.level, AppLogLevel.error);
+        expect(entry.message, 'Playlist tracks load more failed (pl1)');
       },
     );
 
@@ -226,6 +238,10 @@ void main() {
       expect(cubit.state, isA<PlaylistErrorState>());
       expect(notices, hasLength(1));
       expect((notices.single as ErrorNotice).error, same(error));
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.message, 'Playlist tracks failed (pl1)');
+      expect(entry.stack, isNotNull);
       await subscription.cancel();
     });
 
@@ -344,6 +360,9 @@ void main() {
 
         expect(deleted, isFalse);
         expect((notices.single as ErrorNotice).error, same(error));
+        final entry = log.snapshot().single;
+        expect(entry.level, AppLogLevel.error);
+        expect(entry.message, 'Playlist delete failed (pl1)');
         await subscription.cancel();
       },
     );
@@ -526,6 +545,9 @@ void main() {
       final state = cubit.state as PlaylistLoadedState;
       expect(state.tracks.items.map((track) => track.id), ['t1']);
       expect(state.tracks.total, 1);
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.warn);
+      expect(entry.message, 'Playlist tracks reload failed (pl1)');
     });
 
     test('the refetch keeps the loaded window size', () async {

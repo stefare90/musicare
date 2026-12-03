@@ -1522,6 +1522,72 @@ abstract class AppLocalizations {
   /// **'About'**
   String get settingsAboutRow;
 
+  /// No description provided for @settingsSupportSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get settingsSupportSection;
+
+  /// No description provided for @settingsLogsRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get settingsLogsRow;
+
+  /// No description provided for @logsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get logsTitle;
+
+  /// No description provided for @logsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No events yet'**
+  String get logsEmpty;
+
+  /// No description provided for @logsRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get logsRefresh;
+
+  /// No description provided for @logsCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get logsCopy;
+
+  /// No description provided for @logsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get logsClear;
+
+  /// No description provided for @logsClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear log?'**
+  String get logsClearTitle;
+
+  /// No description provided for @logsClearMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All events will be removed. This cannot be undone.'**
+  String get logsClearMessage;
+
+  /// No description provided for @logsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get logsCopied;
+
+  /// No description provided for @logsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get logsUnknown;
+
   /// No description provided for @updateAvailableTitle.
   ///
   /// In en, this message translates to:

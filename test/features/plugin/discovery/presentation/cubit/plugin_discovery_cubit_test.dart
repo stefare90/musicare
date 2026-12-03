@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/features/plugin/discovery/presentation/cubit/plugin_discovery_cubit.dart';
 import 'package:music_are/features/plugin/discovery/presentation/cubit/plugin_discovery_state.dart';
@@ -16,6 +17,7 @@ void main() {
   group('PluginDiscoveryCubit Unit Tests', () {
     late MockPluginCatalog catalog;
     late PluginDiscoveryCubit cubit;
+    late AppLog log;
 
     final manifest = PluginManifest(
       id: 'org.musicare.metadata.test',
@@ -30,6 +32,8 @@ void main() {
 
     setUp(() {
       catalog = MockPluginCatalog();
+      log = AppLog.instance;
+      log.clear();
       cubit = PluginDiscoveryCubit(catalog);
     });
 
@@ -65,6 +69,11 @@ void main() {
       await cubit.fetchPlugins(type: PluginType.metadata);
 
       expect(cubit.state, isA<PluginDiscoveryErrorState>());
+      final entry = log.snapshot().single;
+      expect(entry.area, AppLogArea.plugin);
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.message, 'Plugin discovery failed');
+      expect(entry.stack, isNotNull);
     });
 
   });

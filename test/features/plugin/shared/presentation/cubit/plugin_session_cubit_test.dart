@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musicare_host_sdk/auth.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/plugin/shared/presentation/cubit/plugin_session_cubit.dart';
 import 'package:music_are/features/plugin/shared/data/capabilities/plugin_auth.dart';
@@ -29,6 +30,7 @@ void main() {
   late StreamController<PluginAuthState> authChanges;
   late NoticeBus notices;
   late PluginSessionCubit cubit;
+  late AppLog log;
 
   setUp(() {
     registerTestErrorPresentation();
@@ -56,6 +58,8 @@ void main() {
     when(() => metadataAuth.logout()).thenAnswer((_) async {});
 
     notices = NoticeBus();
+    log = AppLog.instance;
+    log.clear();
     cubit = PluginSessionCubit(
       PluginRegistry([
         PluginEntry(lifecycle: metadata, auth: metadataAuth),
@@ -130,6 +134,23 @@ void main() {
 
     verify(() => metadataAuth.authenticate()).called(1);
     verify(() => metadataAuth.logout()).called(1);
+    expect(
+      log.snapshot().map((entry) => entry.message),
+      contains('Signed out (metadata)'),
+    );
+  });
+
+  test('logs a successful sign-in', () async {
+    when(
+      () => metadataAuth.authState,
+    ).thenReturn(const PluginAuthState.signedIn());
+
+    await cubit.signIn(PluginType.metadata);
+
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.auth);
+    expect(entry.level, AppLogLevel.info);
+    expect(entry.message, 'Signed in (metadata)');
   });
 
   test(
@@ -144,7 +165,32 @@ void main() {
 
       expect(seen, hasLength(1));
       expect(cubit.authOf(PluginType.metadata).isAuthenticated, isFalse);
+      final entry = log.snapshot().single;
+      expect(entry.area, AppLogArea.auth);
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.message, 'Sign-in failed (metadata)');
+      expect(entry.stack, isNotNull);
       await subscription.cancel();
     },
   );
+
+  test('a failed sign-out is logged', () async {
+    when(() => metadataAuth.logout()).thenThrow(Exception('offline'));
+
+    await cubit.signOut(PluginType.metadata);
+
+    final entry = log.snapshot().single;
+    expect(entry.level, AppLogLevel.error);
+    expect(entry.message, 'Sign-out failed (metadata)');
+  });
+
+  test('a failed auth refresh is logged', () async {
+    when(() => metadataAuth.refresh()).thenThrow(Exception('offline'));
+
+    await cubit.refreshAuth(PluginType.metadata);
+
+    final entry = log.snapshot().single;
+    expect(entry.level, AppLogLevel.error);
+    expect(entry.message, 'Account refresh failed (metadata)');
+  });
 }

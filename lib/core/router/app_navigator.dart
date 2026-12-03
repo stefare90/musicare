@@ -74,6 +74,10 @@ abstract class AppNavigator {
     context.push(AppRoutes.settingsUpdate);
   }
 
+  static void toLogs(BuildContext context) {
+    context.push(AppRoutes.settingsLogs);
+  }
+
   static void pop(BuildContext context) {
     if (context.canPop()) {
       context.pop();

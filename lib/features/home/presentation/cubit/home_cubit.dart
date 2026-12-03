@@ -1,6 +1,7 @@
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/cubit/safe_cubit.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/models/section_state.dart';
 import 'package:music_are/features/home/presentation/cubit/home_state.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/browse_repository.dart';
@@ -11,11 +12,17 @@ class HomeCubit extends SafeCubit<HomeState> {
   final BrowseRepository _browse;
   final NoticeBus _notices;
 
-  HomeCubit(this._browse, this._notices) : super(const HomeState());
+  HomeCubit(this._browse, this._notices)
+    : super(const HomeState());
 
   Future<void> fetchSections() async {
     if (!_browse.hasMetadata) {
       final err = PluginNotLoadedException();
+      AppLog.instance.warn(
+        AppLogArea.metadata,
+        'Home requested without a metadata plugin',
+        error: err,
+      );
       emit(
         HomeState(
           sections: [
@@ -52,18 +59,24 @@ class HomeCubit extends SafeCubit<HomeState> {
       for (final sectionData in initialSections) {
         _fetchSectionItems(sectionData.section.id);
       }
-    } catch (e) {
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Home sections failed',
+        error: error,
+        stack: stack,
+      );
       emit(
         HomeState(
           sections: [
             SectionWithItems(
               section: Section(id: '0', title: ''),
-              itemsState: SectionState.error(e, const []),
+              itemsState: SectionState.error(error, const []),
             ),
           ],
         ),
       );
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     }
   }
 
@@ -88,6 +101,11 @@ class HomeCubit extends SafeCubit<HomeState> {
           emit(state.copyWith(sections: updatedSections));
         })
         .catchError((Object e) {
+          AppLog.instance.error(
+            AppLogArea.metadata,
+            'Home section items failed ($sectionId)',
+            error: e,
+          );
           final updatedSections = state.sections.map((s) {
             if (s.section.id == sectionId) {
               return SectionWithItems(

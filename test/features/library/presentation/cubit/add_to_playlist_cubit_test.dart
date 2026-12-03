@@ -3,6 +3,7 @@ import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/playlist_repository.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/library_repository.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/library/presentation/cubit/add_to_playlist_cubit.dart';
 import 'package:music_are/features/plugin/metadata/data/services/metadata_plugin_engine.dart';
@@ -27,6 +28,7 @@ void main() {
   late NoticeBus notices;
   late TestUserCubit savedMedia;
   late AddToPlaylistCubit cubit;
+  late AppLog log;
 
   final playlist = Playlist(
     id: 'pl1',
@@ -67,6 +69,8 @@ void main() {
     playlists = MockPlaylistService();
     notices = NoticeBus();
     savedMedia = TestUserCubit(testUserState());
+    log = AppLog.instance;
+    log.clear();
 
     when(() => engine.hasMetadata).thenReturn(true);
     when(() => engine.metadata).thenReturn(metadata);
@@ -236,6 +240,45 @@ void main() {
     expect(outcome?.playlist.id, 'pl1');
     expect(outcome?.trackAdded, isFalse);
     expect(savedMedia.refreshed, [MediaItemType.playlist]);
+    final entry = log.snapshot().single;
+    expect(entry.level, AppLogLevel.debug);
+    expect(entry.message, 'Playlist track add skipped (pl1)');
+  });
+
+  test('logs a failed owned-playlists fetch', () async {
+    cubit = buildCubit();
+    when(
+      () => user.savedPlaylists(
+        offset: any(named: 'offset'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenAnswer((_) async => throw Exception('offline'));
+
+    await cubit.load();
+
+    final entry = log.snapshot().single;
+    expect(entry.level, AppLogLevel.error);
+    expect(entry.message, 'Owned playlists failed');
+  });
+
+  test('logs a failed playlist creation', () async {
+    cubit = buildCubit();
+    when(() => user.me()).thenAnswer((_) async => {'user_id': 'me'});
+    when(
+      () => playlists.createPlaylist(
+        'me',
+        'x',
+        description: null,
+        public_: false,
+      ),
+    ).thenAnswer((_) async => throw Exception('offline'));
+
+    await cubit.createPlaylist(name: 'x');
+    await Future<void>.delayed(Duration.zero);
+
+    final entry = log.snapshot().single;
+    expect(entry.level, AppLogLevel.error);
+    expect(entry.message, 'Playlist creation failed');
   });
 
   test('createPlaylist announces when sign-in is required', () async {

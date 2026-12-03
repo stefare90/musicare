@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/search_repository.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/widgets/media/media_card_metrics.dart';
 import 'package:music_are/features/plugin/metadata/data/services/metadata_plugin_engine.dart';
@@ -25,6 +26,7 @@ void main() {
     late MockMetadataPlugin mockMetadata;
     late MockISearch mockSearch;
     late NoticeBus noticeBus;
+    late AppLog log;
     late SearchCubit cubit;
 
     final dummyTrack = Track(
@@ -62,6 +64,8 @@ void main() {
       when(() => mockMetadata.search).thenReturn(mockSearch);
 
       noticeBus = NoticeBus();
+      log = AppLog.instance;
+      log.clear();
       cubit = SearchCubit(
         SearchRepository(mockEngine),
         noticeBus,
@@ -104,6 +108,10 @@ void main() {
       await cubit.loadChips();
 
       expect(cubit.state.chips, equals(SearchCategory.values));
+      final entry = log.snapshot().single;
+      expect(entry.area, AppLogArea.metadata);
+      expect(entry.level, AppLogLevel.warn);
+      expect(entry.message, 'Search chips failed');
     });
 
     test('loadChips is a no-op when no metadata plugin is loaded', () async {
@@ -145,6 +153,9 @@ void main() {
 
       expect(cubit.state.isLoading, isFalse);
       expect(cubit.state.error, isA<PluginNotLoadedException>());
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.warn);
+      expect(entry.message, 'Search requested without a metadata plugin');
     });
 
     test('selectChip updates category and executes search if query is present', () async {
@@ -247,6 +258,10 @@ void main() {
 
       expect(cubit.state.error, isNotNull);
       expect(cubit.state.hasResults, isFalse);
+      final entry = log.snapshot().single;
+      expect(entry.area, AppLogArea.metadata);
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.message, 'Search failed (rock)');
 
       when(() => mockSearch.all('rock')).thenAnswer((_) async => dummyResponse);
       await cubit.retry();
@@ -270,7 +285,11 @@ void main() {
         () => mockSearch.tracks('rock', offset: 1, limit: 1),
       ).thenAnswer((_) async => throw Exception('boom'));
 
-      final pagedCubit = SearchCubit(SearchRepository(mockEngine), noticeBus, pageSize: 1);
+      final pagedCubit = SearchCubit(
+        SearchRepository(mockEngine),
+        noticeBus,
+        pageSize: 1,
+      );
       await pagedCubit.selectChip(SearchCategory.tracks);
       await pagedCubit.search('rock');
 
@@ -280,6 +299,9 @@ void main() {
       expect(pagedCubit.state.error, isNull);
       expect(pagedCubit.state.trackResults?.items.length, equals(1));
       expect(pagedCubit.state.hasResults, isTrue);
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.message, 'Search load more failed (rock)');
 
       pagedCubit.close();
     });

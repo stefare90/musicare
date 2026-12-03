@@ -213,6 +213,16 @@ void main() {
     expect(find.text('About'), findsOneWidget);
   });
 
+  testWidgets('shows the support section', (tester) async {
+    await tester.pumpWidget(buildTestableWidget());
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.text('Logs'), 300.0);
+
+    expect(find.text('Support'), findsOneWidget);
+    expect(find.text('Logs'), findsOneWidget);
+  });
+
   testWidgets('persists the selected theme mode', (tester) async {
     await tester.pumpWidget(buildTestableWidget());
     await tester.pumpAndSettle();

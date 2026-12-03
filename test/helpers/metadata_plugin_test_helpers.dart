@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:music_are/core/cubit/safe_cubit.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/features/plugin/metadata/presentation/cubit/user_cubit.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_manifest.dart';
@@ -22,7 +22,7 @@ PluginManifest testPluginManifest({
 
 /// Controllable user cubit for tests: states are pushed and writes recorded,
 /// with no engine behind the facets.
-class TestUserCubit extends Cubit<UserState> implements UserCubit {
+class TestUserCubit extends SafeCubit<UserState> implements UserCubit {
   TestUserCubit(super.state);
 
   final StreamController<MediaItemType> _savedChanges =

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptions.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_manifest.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_type.dart';
@@ -157,7 +158,13 @@ class PluginStorage {
       return PluginManifest.fromJson(
         jsonDecode(file.readAsStringSync()) as Map<String, dynamic>,
       );
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.instance.warn(
+        AppLogArea.plugin,
+        'Unreadable plugin manifest (${file.path})',
+        error: error,
+        stack: stack,
+      );
       return null;
     }
   }

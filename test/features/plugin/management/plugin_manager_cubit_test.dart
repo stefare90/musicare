@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/plugin/management/data/models/plugin_slot_data.dart';
 import 'package:music_are/features/plugin/management/data/services/plugin_manager.dart';
@@ -23,6 +24,7 @@ void main() {
   late MockPluginManager manager;
   late NoticeBus notices;
   late PluginManagerCubit cubit;
+  late AppLog log;
 
   final installed = testPluginManifest();
   final remote = PluginManifest(
@@ -40,6 +42,8 @@ void main() {
     registerTestErrorPresentation();
     manager = MockPluginManager();
     notices = NoticeBus();
+    log = AppLog.instance;
+    log.clear();
     cubit = PluginManagerCubit(manager, notices);
   });
 
@@ -132,6 +136,31 @@ void main() {
         fetchCatalog: any(named: 'fetchCatalog'),
       ),
     );
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.plugin);
+    expect(entry.level, AppLogLevel.error);
+    expect(entry.message, 'Plugin catalog reload failed');
+  });
+
+  test('a failed slot refresh is logged with its type', () async {
+    when(
+      () => manager.snapshot(
+        PluginType.metadata,
+        fetchCatalog: any(named: 'fetchCatalog'),
+      ),
+    ).thenThrow(Exception('offline'));
+    when(
+      () => manager.snapshot(
+        PluginType.audioSource,
+        fetchCatalog: any(named: 'fetchCatalog'),
+      ),
+    ).thenAnswer((_) async => const PluginSlotData());
+
+    await cubit.refresh(fetchCatalog: false);
+
+    final entry = log.snapshot().single;
+    expect(entry.level, AppLogLevel.error);
+    expect(entry.message, 'Plugin status failed (metadata)');
   });
 
   test('update applies the remote manifest', () async {
@@ -156,6 +185,9 @@ void main() {
     expect(slot.installed, remote);
     expect(slot.phase, PluginSlotPhase.idle);
     verify(() => manager.apply(PluginType.metadata, remote)).called(1);
+    final entry = log.snapshot().single;
+    expect(entry.level, AppLogLevel.info);
+    expect(entry.message, 'Plugin metadata activated (test.plugin 2.0.0)');
   });
 
   test('reinstall fetches the catalog when the slot has no remote', () async {
@@ -220,6 +252,9 @@ void main() {
     expect(slot.phase, PluginSlotPhase.idle);
     expect(slot.error, error);
     expect(emitted.single, isA<ErrorNotice>());
+    final entry = log.snapshot().single;
+    expect(entry.level, AppLogLevel.error);
+    expect(entry.message, 'Plugin metadata operation failed');
   });
 
   test('update without a remote manifest reports a download error', () async {
@@ -231,6 +266,9 @@ void main() {
 
     expect(cubit.state.slot(PluginType.metadata).error, isNotNull);
     expect(emitted, isNotEmpty);
+    final entry = log.snapshot().single;
+    expect(entry.level, AppLogLevel.error);
+    expect(entry.message, 'Plugin metadata operation failed');
   });
 
   test('alternatives delegate to the manager', () async {

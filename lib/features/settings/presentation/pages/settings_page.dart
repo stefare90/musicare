@@ -12,6 +12,7 @@ import 'package:music_are/features/settings/presentation/widgets/settings/about_
 import 'package:music_are/features/settings/presentation/widgets/settings/accent_color_tile.dart';
 import 'package:music_are/features/settings/presentation/widgets/settings/amoled_black_tile.dart';
 import 'package:music_are/features/settings/presentation/widgets/settings/app_version_tile.dart';
+import 'package:music_are/features/settings/presentation/widgets/settings/logs_tile.dart';
 import 'package:music_are/features/settings/presentation/widgets/settings/infinite_music_tile.dart';
 import 'package:music_are/features/settings/presentation/widgets/settings/language_tile.dart';
 import 'package:music_are/features/settings/presentation/widgets/settings/plugin_tile.dart';
@@ -45,6 +46,8 @@ class SettingsPage extends StatelessWidget {
             SettingsSectionHeader(label: l10n.settingsApplicationSection),
             const AppVersionTile(),
             const AboutTile(),
+            SettingsSectionHeader(label: l10n.settingsSupportSection),
+            const LogsTile(),
           ],
         ),
       ),

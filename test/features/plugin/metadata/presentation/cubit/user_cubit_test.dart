@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:musicare_host_sdk/auth.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/services/preferences_service.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/library_repository.dart';
@@ -44,6 +45,7 @@ void main() {
   late NoticeBus notices;
   late PluginAuthController account;
   late UserCubit cubit;
+  late AppLog log;
   late List<MediaItemType> savedChanges;
   late StreamSubscription<MediaItemType> savedChangesSubscription;
   String? cachedUserId;
@@ -94,6 +96,8 @@ void main() {
     playlists = MockPlaylistService();
     preferences = MockPreferencesService();
     notices = NoticeBus();
+    log = AppLog.instance;
+    log.clear();
     cachedUserId = null;
 
     when(() => preferences.pluginAccount(any())).thenAnswer(
@@ -265,6 +269,10 @@ void main() {
 
         expect(seen, isEmpty);
         expect(cubit.state.loaded.contains(type), isFalse);
+        final entry = log.snapshot().singleWhere(
+          (entry) => entry.message == 'Saved ${type.name} unavailable',
+        );
+        expect(entry.level, AppLogLevel.debug);
         await subscription.cancel();
       });
     }
@@ -296,6 +304,34 @@ void main() {
     });
   });
 
+  group('playlist edits', () {
+    test('logs a failed add', () async {
+      when(
+        () => playlists.addTracks('pl1', ['t1']),
+      ).thenAnswer((_) async => throw Exception('offline'));
+
+      final result = await cubit.addTrackToPlaylist('pl1', 't1');
+
+      expect(result, isNull);
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.warn);
+      expect(entry.message, 'Add track to playlist failed (pl1)');
+    });
+
+    test('logs a failed remove', () async {
+      when(
+        () => playlists.removeTracks('pl1', ['t1']),
+      ).thenAnswer((_) async => throw Exception('offline'));
+
+      final result = await cubit.removeTrackFromPlaylist('pl1', 't1');
+
+      expect(result, isFalse);
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.warn);
+      expect(entry.message, 'Remove track from playlist failed (pl1)');
+    });
+  });
+
   group('account', () {
     test('initialize applies the account reported by the plugin', () async {
       stubEmptyLibrary();
@@ -321,6 +357,20 @@ void main() {
 
       expect(cubit.state.isAuthenticated, isFalse);
       expect(cubit.state.userId, isNull);
+    });
+
+    test('logs a failed account refresh', () async {
+      when(
+        () => auth.status(),
+      ).thenAnswer((_) async => throw Exception('offline'));
+
+      await account.refresh();
+
+      final entry = log.snapshot().single;
+      expect(entry.area, AppLogArea.auth);
+      expect(entry.level, AppLogLevel.warn);
+      expect(entry.message, 'Account refresh failed');
+      expect(entry.stack, isNotNull);
     });
 
     test('initialize keeps the cached identity when the plugin fails', () async {
@@ -532,6 +582,10 @@ void main() {
 
         expect(cubit.isTrackSaved('t1'), isFalse);
         expect(seen, hasLength(1));
+        final entry = log.snapshot();
+        expect(entry, hasLength(1));
+        expect(entry.single.level, AppLogLevel.warn);
+        expect(entry.single.message, 'Saved track toggle failed (t1)');
         await subscription.cancel();
       },
     );

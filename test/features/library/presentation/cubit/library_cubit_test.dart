@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/library_repository.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/playlist_repository.dart';
 import 'package:music_are/core/models/section_state.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/library/presentation/cubit/library_cubit.dart';
 import 'package:music_are/features/library/presentation/cubit/library_state.dart';
@@ -30,6 +31,7 @@ void main() {
   late MockPlaylistService playlists;
   late NoticeBus notices;
   late LibraryCubit cubit;
+  late AppLog log;
   late TestUserCubit index;
 
   final playlist = Playlist(
@@ -54,6 +56,8 @@ void main() {
     user = MockUserService();
     playlists = MockPlaylistService();
     notices = NoticeBus();
+    log = AppLog.instance;
+    log.clear();
 
     when(() => engine.hasMetadata).thenReturn(true);
     when(() => engine.metadata).thenReturn(metadata);
@@ -177,6 +181,10 @@ void main() {
     expect(cubit.state.playlists.data.items.length, 1);
     expect(cubit.state.playlists.error, isA<MetadataAuthRequiredException>());
     expect(seen, hasLength(1));
+    expect(
+      log.snapshot().single.message,
+      'Library Playlist load more failed',
+    );
     await subscription.cancel();
   });
 
@@ -251,6 +259,39 @@ void main() {
     );
   });
 
+  test('logs each failed library section with its name', () async {
+    cubit = buildCubit(authenticated: true);
+    when(
+      () => user.savedPlaylists(
+        offset: any(named: 'offset'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenAnswer((_) async => throw Exception('playlists'));
+    when(
+      () => user.savedAlbums(
+        offset: any(named: 'offset'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenAnswer((_) async => throw Exception('albums'));
+    when(
+      () => user.savedArtists(
+        offset: any(named: 'offset'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenAnswer((_) async => throw Exception('artists'));
+
+    await cubit.loadAll();
+    await Future<void>.delayed(Duration.zero);
+
+    final messages = log.snapshot().map((entry) => entry.message);
+    expect(messages, contains('Library playlists failed'));
+    expect(messages, contains('Library albums failed'));
+    expect(messages, contains('Library artists failed'));
+    for (final entry in log.snapshot()) {
+      expect(entry.level, AppLogLevel.error);
+    }
+  });
+
   test('createPlaylist returns the created playlist', () async {
     cubit = buildCubit(authenticated: true);
     when(() => user.me()).thenAnswer((_) async => {'user_id': 'me'});
@@ -305,6 +346,9 @@ void main() {
 
     expect(created, isNull);
     expect(seen, hasLength(1));
+    final entry = log.snapshot().single;
+    expect(entry.level, AppLogLevel.error);
+    expect(entry.message, 'Playlist creation failed');
     await subscription.cancel();
   });
 

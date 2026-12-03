@@ -11,6 +11,7 @@ import 'package:music_are/features/player/data/models/playback_processing_state.
 import 'package:music_are/features/player/data/services/audio_player_driver.dart';
 import 'package:music_are/features/player/data/services/audio_stream_resolver.dart';
 import 'package:musicare_host_sdk/audio.dart';
+import 'package:music_are/core/log/app_log.dart';
 
 class AudioPlayerService {
   final AudioPlayerDriver _driver;
@@ -200,11 +201,17 @@ class AudioPlayerService {
       late final PaginatedResult<Track> page;
       try {
         page = await loader(offset);
-      } catch (e) {
+      } catch (error, stack) {
         if (generation != _pendingGeneration) {
           return true;
         }
         if (i == _maxFetchAttempts - 1) {
+          AppLog.instance.error(
+            AppLogArea.player,
+            'Queue page load failed (offset $offset)',
+            error: error,
+            stack: stack,
+          );
           _updateData(
             _playbackData.copyWith(
               pending: _playbackData.pending.failed(PendingLoadException(e)),
@@ -311,8 +318,14 @@ class AudioPlayerService {
       if (wasPlaying) {
         await _driver.play();
       }
-    } catch (e) {
-      _updateData(PlaybackData.failure(_playbackData, e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.player,
+        'Selected stream failed (${track.id})',
+        error: error,
+        stack: stack,
+      );
+      _updateData(PlaybackData.failure(_playbackData, error));
     }
   }
 
@@ -344,15 +357,21 @@ class AudioPlayerService {
     PlaybackCandidates resolvedCandidates;
     try {
       resolvedCandidates = await _resolver.resolveTrack(track);
-    } catch (e) {
+    } catch (error, stack) {
       if (sessionId != _sessionCounter) return null;
+      AppLog.instance.error(
+        AppLogArea.player,
+        'Track resolution failed (${track.id})',
+        error: error,
+        stack: stack,
+      );
       _updateData(
         PlaybackData.failure(
           _playbackData.copyWith(candidates: const PlaybackCandidates()),
-          e,
+          error,
         ),
       );
-      return e;
+      return error;
     }
     if (sessionId != _sessionCounter) return null;
 
@@ -393,10 +412,16 @@ class AudioPlayerService {
 
       await _driver.play();
       return null;
-    } catch (e) {
+    } catch (error, stack) {
       if (sessionId != _sessionCounter) return null;
-      _updateData(PlaybackData.failure(_playbackData, e));
-      return e;
+      AppLog.instance.error(
+        AppLogArea.player,
+        'Track stream failed (${track.id})',
+        error: error,
+        stack: stack,
+      );
+      _updateData(PlaybackData.failure(_playbackData, error));
+      return error;
     }
   }
 

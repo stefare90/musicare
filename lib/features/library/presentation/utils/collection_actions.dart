@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/di/injection.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/l10n/l10n_extension.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/player/presentation/cubit/player_cubit.dart';
@@ -30,11 +31,17 @@ abstract class CollectionActions {
     late final List<Track>? tracks;
     try {
       tracks = await loadAll();
-    } catch (e) {
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Queue all failed',
+        error: error,
+        stack: stack,
+      );
       if (!context.mounted) return;
       sl<NoticeBus>().emit(
-        e.needsNotice
-            ? Notice.error(e)
+        error.needsNotice
+            ? Notice.error(error)
             : Notice.message(context.l10n.failedToQueueTracks),
       );
       return;

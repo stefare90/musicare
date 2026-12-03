@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/update/data/exceptions/app_update_failures.dart';
 import 'package:music_are/features/update/data/models/app_update.dart';
@@ -38,6 +39,7 @@ void main() {
   late MockAppUpdateInstaller installer;
   late NoticeBus notices;
   late AppUpdateCubit cubit;
+  late AppLog log;
   late List<Notice> emitted;
 
   setUpAll(() {
@@ -50,6 +52,8 @@ void main() {
     downloader = MockAppUpdateDownloader();
     installer = MockAppUpdateInstaller();
     notices = NoticeBus();
+    log = AppLog.instance;
+    log.clear();
     emitted = [];
     notices.notices.listen(emitted.add);
     cubit = AppUpdateCubit(
@@ -114,6 +118,10 @@ void main() {
     expect(cubit.state.status, AppUpdateStatus.idle);
     expect(cubit.state.failure, isNull);
     expect(emitted, isEmpty);
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.update);
+    expect(entry.level, AppLogLevel.debug);
+    expect(entry.message, 'Startup update check failed');
   });
 
   test('a manual failure is exposed and announced', () async {
@@ -128,6 +136,10 @@ void main() {
     expect(cubit.state.failure, isA<UpdateCheckFailed>());
     expect(emitted.single, isA<ErrorNotice>());
     expect((emitted.single as ErrorNotice).error, isA<UpdateCheckFailed>());
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.update);
+    expect(entry.level, AppLogLevel.error);
+    expect(entry.message, 'Update check failed');
   });
 
   test('runs a single check at a time', () async {
@@ -296,5 +308,8 @@ void main() {
     expect(cubit.state.failure, isA<UpdateCorrupted>());
     expect(cubit.state.update, update);
     expect(emitted.single, isA<ErrorNotice>());
+    final entry = log.snapshot().single;
+    expect(entry.level, AppLogLevel.error);
+    expect(entry.message, 'Update install failed');
   });
 }

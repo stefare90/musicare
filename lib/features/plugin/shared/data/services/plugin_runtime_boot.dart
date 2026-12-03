@@ -29,16 +29,12 @@ class PluginRuntimeBoot {
     required this.storage,
     Future<bool> Function(int port)? ping,
     int? Function()? processId,
-    AppLog? log,
   }) : _ping = ping ?? _pingOverHttp,
-       _processId = processId ?? (() => pid),
-       _log = log ?? AppLog.instance;
+       _processId = processId ?? (() => pid);
 
   final RuntimeHost host;
   final PreferencesService preferences;
   final PluginStorage storage;
-
-  final AppLog _log;
 
   final Future<bool> Function(int port) _ping;
   final int? Function() _processId;
@@ -50,6 +46,10 @@ class PluginRuntimeBoot {
   Future<RuntimePorts> start() async {
     final saved = _readSession();
     if (saved != null && await _isServing(saved)) {
+      AppLog.instance.info(
+        AppLogArea.runtime,
+        'Runtime session reused (pid ${saved.pid}, ${_portsLabel(saved.ports)})',
+      );
       return RuntimePorts(saved.ports);
     }
 
@@ -59,13 +59,18 @@ class PluginRuntimeBoot {
       for (final subsystem in host.subsystems)
         subsystem: host.portOf(subsystem),
     };
+    final processId = _processId();
     await preferences.setRuntimeSession(
       jsonEncode({
-        _pidField: _processId(),
+        _pidField: processId,
         _portsField: {
           for (final entry in ports.entries) entry.key.name: entry.value,
         },
       }),
+    );
+    AppLog.instance.info(
+      AppLogArea.runtime,
+      'Runtime started (pid $processId, ${_portsLabel(ports)})',
     );
     return RuntimePorts(ports);
   }
@@ -113,7 +118,7 @@ class PluginRuntimeBoot {
       if (ports.length != host.subsystems.length) return null;
       return _RuntimeSession(pid: pid, ports: ports);
     } on FormatException catch (error) {
-      _log.warn(
+      AppLog.instance.warn(
         AppLogArea.runtime,
         'Ignoring an unreadable runtime session',
         error: error,
@@ -121,6 +126,9 @@ class PluginRuntimeBoot {
       return null;
     }
   }
+
+  static String _portsLabel(Map<Subsystem, int> ports) =>
+      ports.entries.map((entry) => '${entry.key.name}:${entry.value}').join(', ');
 
   static Future<bool> _pingOverHttp(int port) async {
     try {

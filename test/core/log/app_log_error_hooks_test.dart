@@ -18,11 +18,12 @@ void main() {
   });
 
   test('records framework errors and still calls the previous handler', () {
-    final log = AppLog();
+    final log = AppLog.instance;
+    log.clear();
     final seen = <FlutterErrorDetails>[];
     FlutterError.onError = seen.add;
 
-    installAppLogErrorHandlers(log: log);
+    installAppLogErrorHandlers();
     final details = FlutterErrorDetails(exception: StateError('boom'));
     FlutterError.onError!(details);
 
@@ -34,10 +35,11 @@ void main() {
   });
 
   test('records platform errors and keeps the previous result', () {
-    final log = AppLog();
+    final log = AppLog.instance;
+    log.clear();
     PlatformDispatcher.instance.onError = (error, stack) => true;
 
-    installAppLogErrorHandlers(log: log);
+    installAppLogErrorHandlers();
     final handled = PlatformDispatcher.instance.onError!(
       StateError('boom'),
       StackTrace.current,
@@ -50,10 +52,11 @@ void main() {
   });
 
   test('a platform error without a previous handler stays unhandled', () {
-    final log = AppLog();
+    final log = AppLog.instance;
+    log.clear();
     PlatformDispatcher.instance.onError = null;
 
-    installAppLogErrorHandlers(log: log);
+    installAppLogErrorHandlers();
     final handled = PlatformDispatcher.instance.onError!(
       StateError('boom'),
       StackTrace.current,

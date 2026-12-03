@@ -11,9 +11,7 @@ class ListeningTracker {
   ListeningTracker({
     required this._playback,
     required List<ListenSink> sinks,
-    AppLog? log,
-  }) : _sinks = List.unmodifiable(sinks),
-       _log = log ?? AppLog.instance;
+  }) : _sinks = List.unmodifiable(sinks);
 
   void start() {
     _subscription ??= _playback.listen(_onPlayback);
@@ -35,7 +33,6 @@ class ListeningTracker {
 
   final Stream<PlaybackData> _playback;
   final List<ListenSink> _sinks;
-  final AppLog _log;
   final LinkedHashSet<String> _sent = LinkedHashSet<String>();
   StreamSubscription<PlaybackData>? _subscription;
 
@@ -142,7 +139,7 @@ class ListeningTracker {
     try {
       await sink.submit(event);
     } catch (error) {
-      _log.error(AppLogArea.metadata, 'Listen sink failed', error: error);
+      AppLog.instance.error(AppLogArea.metadata, 'Listen sink failed', error: error);
     }
   }
 

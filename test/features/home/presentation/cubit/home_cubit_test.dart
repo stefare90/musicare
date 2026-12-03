@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/browse_repository.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/models/section_state.dart';
 import 'package:music_are/features/home/presentation/cubit/home_cubit.dart';
@@ -25,6 +26,7 @@ void main() {
     late MockMetadataPlugin mockMetadata;
     late MockBrowseService mockBrowse;
     late NoticeBus noticeBus;
+    late AppLog log;
     late HomeCubit cubit;
 
     final testSection = const Section(
@@ -48,6 +50,8 @@ void main() {
       mockMetadata = MockMetadataPlugin();
       mockBrowse = MockBrowseService();
       noticeBus = NoticeBus();
+      log = AppLog.instance;
+      log.clear();
       cubit = HomeCubit(BrowseRepository(mockEngine), noticeBus);
     });
 
@@ -79,6 +83,10 @@ void main() {
         );
 
         await cubit.fetchSections();
+
+        final entry = log.snapshot().single;
+        expect(entry.area, AppLogArea.metadata);
+        expect(entry.level, AppLogLevel.warn);
       },
     );
 
@@ -195,7 +203,27 @@ void main() {
 
       expect(notices, hasLength(1));
       expect((notices.single as ErrorNotice).error, same(error));
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.message, 'Home section items failed (s1)');
+      expect(entry.error, contains('sign in'));
       await subscription.cancel();
+    });
+
+    test('a failed sections fetch is logged', () async {
+      when(() => mockEngine.hasMetadata).thenReturn(true);
+      when(() => mockEngine.metadata).thenReturn(mockMetadata);
+      when(() => mockMetadata.browse).thenReturn(mockBrowse);
+      when(
+        () => mockBrowse.sections(offset: 0, limit: 10),
+      ).thenAnswer((_) async => throw Exception('offline'));
+
+      await cubit.fetchSections();
+
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.message, 'Home sections failed');
+      expect(entry.stack, isNotNull);
     });
   });
 }

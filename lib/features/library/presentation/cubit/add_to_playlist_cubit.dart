@@ -1,5 +1,6 @@
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/cubit/safe_cubit.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/models/section_state.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/utils/playlist_ownership.dart';
@@ -76,9 +77,17 @@ class AddToPlaylistCubit extends SafeCubit<AddToPlaylistState> {
     try {
       _owned = await _fetchOwned();
       emit(state.copyWith(playlists: SectionState.success(_page(0))));
-    } catch (e) {
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Owned playlists failed',
+        error: error,
+        stack: stack,
+      );
       emit(
-        state.copyWith(playlists: SectionState.error(e, state.playlists.data)),
+        state.copyWith(
+          playlists: SectionState.error(error, state.playlists.data),
+        ),
       );
     }
   }
@@ -160,16 +169,26 @@ class AddToPlaylistCubit extends SafeCubit<AddToPlaylistState> {
           final result = await _playlist.addTracks(playlist.id, trackIds);
           // A duplicate in the batch is still reported as not added.
           trackAdded = result.added > 0;
-        } catch (_) {
-          // The playlist exists but is empty: partial success, never silent.
+        } catch (error) {
+          AppLog.instance.debug(
+            AppLogArea.metadata,
+            'Playlist track add skipped (${playlist.id})',
+            error: error,
+          );
           trackAdded = false;
         }
       }
       // Announce it so the Playlists tab reloads on its own.
       await _savedMedia.refresh(MediaItemType.playlist);
       return CreatePlaylistOutcome(playlist: playlist, trackAdded: trackAdded);
-    } catch (e) {
-      _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Playlist creation failed',
+        error: error,
+        stack: stack,
+      );
+      _notices.emit(Notice.error(error));
       return null;
     } finally {
       emit(state.copyWith(isMutating: false));

@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:music_are/core/log/app_log.dart';
 
-void installAppLogErrorHandlers({AppLog? log}) {
-  final sink = log ?? AppLog.instance;
+void installAppLogErrorHandlers() {
+  final sink = AppLog.instance;
 
   final previousFlutterHandler = FlutterError.onError;
   FlutterError.onError = (details) {

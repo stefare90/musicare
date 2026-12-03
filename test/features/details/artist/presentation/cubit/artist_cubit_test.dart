@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/media_repository.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/details/artist/presentation/cubit/artist_cubit.dart';
 import 'package:music_are/features/plugin/metadata/data/services/metadata_plugin_engine.dart';
@@ -21,6 +22,7 @@ void main() {
     late MockMetadataPlugin mockMetadataPlugin;
     late MockArtistService mockArtistService;
     late NoticeBus noticeBus;
+    late AppLog log;
     late ArtistCubit cubit;
 
     final initialArtist = Artist(
@@ -72,6 +74,8 @@ void main() {
       mockArtistService = MockArtistService();
 
       noticeBus = NoticeBus();
+      log = AppLog.instance;
+      log.clear();
       cubit = ArtistCubit(
         MediaRepository(mockPluginEngine),
         noticeBus,
@@ -96,6 +100,10 @@ void main() {
 
         expect(cubit.state.isTotalFailure, isTrue);
         expect(cubit.state.firstError, isNotNull);
+        final entry = log.snapshot().single;
+        expect(entry.area, AppLogArea.metadata);
+        expect(entry.level, AppLogLevel.warn);
+        expect(entry.message, contains('a1'));
       },
     );
 
@@ -218,7 +226,117 @@ void main() {
 
       expect(notices, hasLength(1));
       expect((notices.single as ErrorNotice).error, same(error));
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.message, 'Artist top tracks failed (a1)');
+      expect(entry.error, contains('sign in'));
       await subscription.cancel();
+    });
+
+    test('logs each failed section with the artist id', () async {
+      when(() => mockPluginEngine.hasMetadata).thenReturn(true);
+      when(() => mockPluginEngine.metadata).thenReturn(mockMetadataPlugin);
+      when(() => mockMetadataPlugin.artist).thenReturn(mockArtistService);
+      when(
+        () => mockArtistService.topTracks('a1', offset: 0, limit: 6),
+      ).thenAnswer((_) async => throw Exception('top'));
+      when(
+        () => mockArtistService.albums('a1', offset: 0, limit: 6),
+      ).thenAnswer((_) async => throw Exception('albums'));
+      when(
+        () => mockArtistService.related('a1', offset: 0, limit: 6),
+      ).thenAnswer((_) async => throw Exception('related'));
+
+      cubit.fetchTopTracks();
+      cubit.fetchAlbums();
+      cubit.fetchRelated();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      final messages = log.snapshot().map((entry) => entry.message);
+      expect(messages, contains('Artist albums failed (a1)'));
+      expect(messages, contains('Artist related failed (a1)'));
+    });
+
+    test('logs a failed artist detail lookup as debug', () async {
+      when(() => mockPluginEngine.hasMetadata).thenReturn(true);
+      when(() => mockPluginEngine.metadata).thenReturn(mockMetadataPlugin);
+      when(() => mockMetadataPlugin.artist).thenReturn(mockArtistService);
+      when(
+        () => mockArtistService.getArtist('a1'),
+      ).thenAnswer((_) async => throw Exception('details'));
+      when(
+        () => mockArtistService.topTracks('a1', offset: 0, limit: 6),
+      ).thenAnswer((_) async => const PaginatedResult.empty());
+      when(
+        () => mockArtistService.albums('a1', offset: 0, limit: 6),
+      ).thenAnswer((_) async => const PaginatedResult.empty());
+      when(
+        () => mockArtistService.related('a1', offset: 0, limit: 6),
+      ).thenAnswer((_) async => const PaginatedResult.empty());
+
+      await cubit.loadArtist();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.debug);
+      expect(entry.message, 'Artist details failed (a1)');
+    });
+
+    test('logs each failed load-more with the artist id', () async {
+      when(() => mockPluginEngine.hasMetadata).thenReturn(true);
+      when(() => mockPluginEngine.metadata).thenReturn(mockMetadataPlugin);
+      when(() => mockMetadataPlugin.artist).thenReturn(mockArtistService);
+      when(
+        () => mockArtistService.getArtist('a1'),
+      ).thenAnswer((_) async => fullArtist);
+      when(
+        () => mockArtistService.topTracks('a1', offset: 0, limit: 6),
+      ).thenAnswer(
+        (_) async => PaginatedResult(
+          items: [createTrack('t1', 'Track 1')],
+          total: 2,
+          offset: 0,
+          limit: 6,
+        ),
+      );
+      when(
+        () => mockArtistService.albums('a1', offset: 0, limit: 6),
+      ).thenAnswer(
+        (_) async => PaginatedResult(
+          items: [testAlbum],
+          total: 2,
+          offset: 0,
+          limit: 6,
+        ),
+      );
+      when(
+        () => mockArtistService.related('a1', offset: 0, limit: 6),
+      ).thenAnswer(
+        (_) async => PaginatedResult(
+          items: [initialArtist],
+          total: 2,
+          offset: 0,
+          limit: 6,
+        ),
+      );
+      for (final call in [
+        () => mockArtistService.topTracks('a1', offset: 1, limit: 6),
+        () => mockArtistService.albums('a1', offset: 1, limit: 6),
+        () => mockArtistService.related('a1', offset: 1, limit: 6),
+      ]) {
+        when(call).thenAnswer((_) async => throw Exception('more'));
+      }
+
+      await cubit.loadArtist();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await cubit.fetchMoreTopTracks(limit: 6);
+      await cubit.fetchMoreAlbums(limit: 6);
+      await cubit.fetchMoreRelated(limit: 6);
+
+      final messages = log.snapshot().map((entry) => entry.message);
+      expect(messages, contains('Artist top tracks load more failed (a1)'));
+      expect(messages, contains('Artist albums load more failed (a1)'));
+      expect(messages, contains('Artist related load more failed (a1)'));
     });
 
     test('a section fetch stays silent for non-notifiable errors', () async {

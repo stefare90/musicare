@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/cubit/safe_cubit.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/utils/fetch_all_pages.dart';
 import 'package:music_are/features/details/playlist/presentation/cubit/playlist_state.dart';
 import 'package:music_are/features/player/data/models/pending_source.dart';
@@ -63,19 +64,26 @@ class PlaylistCubit extends SafeCubit<PlaylistState> {
       if (reloaded is! PlaylistLoadedState) return;
       if (reloaded.playlist.id != current.playlist.id) return;
       emit(reloaded.copyWith(tracks: result));
-    } catch (e) {
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.warn(
+        AppLogArea.metadata,
+        'Playlist tracks reload failed (${current.playlist.id})',
+        error: error,
+        stack: stack,
+      );
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     }
   }
 
   Future<void> loadPlaylist(Playlist playlist) async {
     if (!_media.hasMetadata) {
-      emit(
-        PlaylistErrorState(
-          error: PluginNotLoadedException(),
-          playlist: playlist,
-        ),
+      final error = PluginNotLoadedException();
+      AppLog.instance.warn(
+        AppLogArea.metadata,
+        'Playlist requested without a metadata plugin (${playlist.id})',
+        error: error,
       );
+      emit(PlaylistErrorState(error: error, playlist: playlist));
       return;
     }
 
@@ -90,9 +98,15 @@ class PlaylistCubit extends SafeCubit<PlaylistState> {
         limit: 20,
       );
       emit(PlaylistLoadedState(playlist: playlist, tracks: result));
-    } catch (e) {
-      emit(PlaylistErrorState(error: e, playlist: playlist));
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Playlist tracks failed (${playlist.id})',
+        error: error,
+        stack: stack,
+      );
+      emit(PlaylistErrorState(error: error, playlist: playlist));
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     }
   }
 
@@ -132,8 +146,14 @@ class PlaylistCubit extends SafeCubit<PlaylistState> {
       await _playlist.deletePlaylist(current.playlist.id);
       await _savedMedia.refresh(MediaItemType.playlist);
       return true;
-    } catch (e) {
-      _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Playlist delete failed (${current.playlist.id})',
+        error: error,
+        stack: stack,
+      );
+      _notices.emit(Notice.error(error));
       return false;
     }
   }
@@ -171,15 +191,21 @@ class PlaylistCubit extends SafeCubit<PlaylistState> {
       );
 
       emit(currentState.copyWith(tracks: updatedResult));
-    } catch (e) {
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Playlist tracks load more failed (${currentState.playlist.id})',
+        error: error,
+        stack: stack,
+      );
       emit(
         PlaylistLoadMoreErrorState(
           playlist: currentState.playlist,
           tracks: currentState.tracks,
-          error: e,
+          error: error,
         ),
       );
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     } finally {
       _isFetchingMoreTracks = false;
     }

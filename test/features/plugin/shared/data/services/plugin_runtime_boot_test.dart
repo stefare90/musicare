@@ -69,13 +69,11 @@ void main() {
   PluginRuntimeBoot bootWith(
     _FakeLauncher launcher, {
     PluginStorage? store,
-    AppLog? log,
   }) => PluginRuntimeBoot(
     host: hostWith(launcher),
     preferences: preferences,
     storage: store ?? storage,
     processId: () => 42,
-    log: log,
   );
 
   Directory version(String id, String versionDir) {
@@ -102,6 +100,8 @@ void main() {
 
     final secondLauncher = _FakeLauncher();
     final probed = <int>[];
+    final log = AppLog.instance;
+    log.clear();
     final second = await PluginRuntimeBoot(
       host: hostWith(secondLauncher),
       preferences: preferences,
@@ -120,6 +120,10 @@ void main() {
     });
     expect(second.portOf(Subsystem.audio), first.portOf(Subsystem.audio));
     expect(second.portOf(Subsystem.metadata), first.portOf(Subsystem.metadata));
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.runtime);
+    expect(entry.level, AppLogLevel.info);
+    expect(entry.message, startsWith('Runtime session reused (pid 42'));
   });
 
   test('ignores a session written by another process', () async {
@@ -225,15 +229,21 @@ void main() {
 
   test('an unreadable session is ignored, not fatal', () async {
     await preferences.setRuntimeSession('not json');
-    final log = AppLog();
+    final log = AppLog.instance;
+    log.clear();
 
     final launcher = _FakeLauncher();
-    final ports = await bootWith(launcher, log: log).start();
+    final ports = await bootWith(launcher).start();
 
     expect(launcher.calls, 1);
     expect(ports.portOf(Subsystem.metadata), greaterThan(0));
-    final entry = log.snapshot().single;
-    expect(entry.area, AppLogArea.runtime);
-    expect(entry.level, AppLogLevel.warn);
+    final warned = log.snapshot().singleWhere(
+      (entry) => entry.level == AppLogLevel.warn,
+    );
+    expect(warned.area, AppLogArea.runtime);
+    expect(
+      log.snapshot().map((entry) => entry.message),
+      contains(startsWith('Runtime started (pid')),
+    );
   });
 }

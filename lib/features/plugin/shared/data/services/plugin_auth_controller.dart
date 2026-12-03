@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/services/preferences_service.dart';
 import 'package:music_are/features/plugin/shared/data/capabilities/plugin_auth.dart';
 import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptions.dart';
@@ -113,9 +114,18 @@ class PluginAuthController implements PluginAuth {
         return;
       }
       await _applySignedIn(pluginId, status.account);
-    } catch (error) {
+    } catch (error, stack) {
+      final unsupported = isUnsupported(error);
+      if (!unsupported) {
+        AppLog.instance.warn(
+          AppLogArea.auth,
+          'Account refresh failed',
+          error: error,
+          stack: stack,
+        );
+      }
       _emit(
-        isUnsupported(error)
+        unsupported
             ? const PluginAuthState.unavailable()
             : PluginAuthState.failure(error),
       );

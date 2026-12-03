@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:music_are/core/cubit/safe_cubit.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/plugin/shared/presentation/cubit/plugin_session_state.dart';
 import 'package:music_are/features/plugin/shared/data/capabilities/plugin_lifecycle.dart';
@@ -10,7 +11,7 @@ import 'package:music_are/features/plugin/shared/data/models/plugin_type.dart';
 import 'package:music_are/features/plugin/shared/data/services/plugin_registry.dart';
 export 'package:music_are/features/plugin/shared/presentation/cubit/plugin_session_state.dart';
 
-class PluginSessionCubit extends Cubit<PluginSessionState> {
+class PluginSessionCubit extends SafeCubit<PluginSessionState> {
   PluginSessionCubit(this._registry, this._notices)
     : super(
         PluginSessionState(
@@ -61,7 +62,16 @@ class PluginSessionCubit extends Cubit<PluginSessionState> {
     if (auth == null) return;
     try {
       await auth.authenticate();
-    } catch (error) {
+      if (auth.authState.isAuthenticated) {
+        AppLog.instance.info(AppLogArea.auth, 'Signed in (${type.name})');
+      }
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.auth,
+        'Sign-in failed (${type.name})',
+        error: error,
+        stack: stack,
+      );
       _notices.emit(Notice.error(error));
     } finally {
       _onAuth(type, auth.authState);
@@ -73,7 +83,14 @@ class PluginSessionCubit extends Cubit<PluginSessionState> {
     if (auth == null) return;
     try {
       await auth.logout();
-    } catch (error) {
+      AppLog.instance.info(AppLogArea.auth, 'Signed out (${type.name})');
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.auth,
+        'Sign-out failed (${type.name})',
+        error: error,
+        stack: stack,
+      );
       _notices.emit(Notice.error(error));
     } finally {
       _onAuth(type, auth.authState);
@@ -85,7 +102,13 @@ class PluginSessionCubit extends Cubit<PluginSessionState> {
     if (auth == null) return;
     try {
       await auth.refresh();
-    } catch (error) {
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.auth,
+        'Account refresh failed (${type.name})',
+        error: error,
+        stack: stack,
+      );
       _notices.emit(Notice.error(error));
     } finally {
       _onAuth(type, auth.authState);

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/cubit/safe_cubit.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/services/preferences_service.dart';
 import 'package:music_are/features/player/data/models/pending_source.dart';
@@ -70,18 +71,34 @@ class PlayerCubit extends SafeCubit<PlayerState> {
 
   Future<void> startRadio(Track seed) async {
     if (!_user.isAuthenticated) {
-      _notices.emit(Notice.error(const MetadataAuthRequiredException('')));
+      const error = MetadataAuthRequiredException('');
+      AppLog.instance.warn(
+        AppLogArea.auth,
+        'Radio requested without an account (${seed.id})',
+        error: error,
+      );
+      _notices.emit(Notice.error(error));
       return;
     }
     try {
       final batch = await _media.radio(seed.id);
       final fresh = _unseen(batch, {seed.id});
       if (fresh.isEmpty) {
+        AppLog.instance.info(
+          AppLogArea.player,
+          'Radio returned no tracks (${seed.id})',
+        );
         _notices.emit(Notice.error(const MetadataRadioEmptyException()));
         return;
       }
       await playQueue([seed, ...fresh]);
-    } catch (error) {
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.player,
+        'Radio start failed (${seed.id})',
+        error: error,
+        stack: stack,
+      );
       _notices.emit(Notice.error(error));
     }
   }
@@ -121,7 +138,12 @@ class PlayerCubit extends SafeCubit<PlayerState> {
       if (fresh.isEmpty) return false;
       _service.addAllToQueue(fresh);
       return true;
-    } catch (_) {
+    } catch (error) {
+      AppLog.instance.debug(
+        AppLogArea.player,
+        'Radio continuation failed (${seed.id})',
+        error: error,
+      );
       return false;
     } finally {
       _radioInFlight = false;

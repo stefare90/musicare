@@ -1,3 +1,4 @@
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/services/preferences_service.dart';
 import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptions.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_manifest.dart';
@@ -41,7 +42,14 @@ class PluginManager {
         final dir = await storage.codeDir(type, id, versionDir);
         final error = await entry.lifecycle.load(id, dir);
         if (error == null) await entry.auth?.refresh();
-      } catch (_) {}
+      } catch (error, stack) {
+        AppLog.instance.warn(
+          AppLogArea.plugin,
+          'Plugin initialization failed (${type.name})',
+          error: error,
+          stack: stack,
+        );
+      }
     }
   }
 
@@ -113,7 +121,14 @@ class PluginManager {
     if (isSwitch) {
       try {
         await entry.auth?.logout();
-      } catch (_) {}
+      } catch (error, stack) {
+        AppLog.instance.warn(
+          AppLogArea.auth,
+          'Logout before plugin switch failed (${type.name})',
+          error: error,
+          stack: stack,
+        );
+      }
     }
 
     final dir = await storage.codeDir(type, manifest.id, installed.versionDir);

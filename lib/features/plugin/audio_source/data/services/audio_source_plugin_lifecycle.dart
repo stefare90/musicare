@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/features/plugin/audio_source/data/services/audio_source_plugin_engine.dart';
 import 'package:music_are/features/plugin/shared/data/capabilities/plugin_lifecycle.dart';
 import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptions.dart';
@@ -46,17 +47,28 @@ class AudioSourcePluginLifecycle implements PluginLifecycle {
           pluginId,
         )).path,
       );
-      _emit(
-        PluginLifecycleState.loaded(
-          _engine.activeManifest!,
-          port: _engine.activePort,
-        ),
+      final manifest = _engine.activeManifest!;
+      _emit(PluginLifecycleState.loaded(manifest, port: _engine.activePort));
+      AppLog.instance.info(
+        AppLogArea.plugin,
+        'Audio source plugin loaded (${manifest.id} ${manifest.version} on port ${_engine.activePort})',
       );
       return null;
     } on IncompatibleSdkVersionException catch (error) {
+      AppLog.instance.warn(
+        AppLogArea.plugin,
+        'Audio source plugin incompatible (${error.manifest.id} ${error.manifest.version})',
+        error: error,
+      );
       _emit(PluginLifecycleState.incompatible(error.manifest));
       return error;
-    } catch (error) {
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.plugin,
+        'Audio source plugin load failed ($pluginId)',
+        error: error,
+        stack: stack,
+      );
       _emit(PluginLifecycleState.failure(error));
       return error;
     }

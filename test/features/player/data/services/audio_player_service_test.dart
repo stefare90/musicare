@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/features/player/data/models/playback_candidates.dart';
@@ -51,6 +52,7 @@ void main() {
     late MockAudioPlayerDriver mockDriver;
     late MockAudioStreamResolver mockResolver;
     late AudioPlayerService service;
+    late AppLog log;
 
     late StreamController<PlaybackProcessingState> processingController;
     late StreamController<bool> playingController;
@@ -134,7 +136,13 @@ void main() {
         ),
       ).thenAnswer((_) async => candidate2);
 
-      service = AudioPlayerService(driver: mockDriver, resolver: mockResolver);
+      log = AppLog.instance;
+
+      log.clear();
+      service = AudioPlayerService(
+        driver: mockDriver,
+        resolver: mockResolver,
+      );
     });
 
     tearDown(() async {
@@ -339,8 +347,29 @@ void main() {
           equals(PlaybackProcessingState.idle),
         );
         expect(service.playbackData.error, isNotNull);
+        final entry = log.snapshot().single;
+        expect(entry.area, AppLogArea.player);
+        expect(entry.level, AppLogLevel.error);
+        expect(entry.message, 'Track resolution failed (1)');
+        expect(entry.stack, isNotNull);
       },
     );
+
+    test('logs a stream failure that exhausts the candidates', () async {
+      when(
+        () => mockDriver.loadStream(
+          track: track1,
+          stream: any(named: 'stream'),
+        ),
+      ).thenAnswer((_) async => throw Exception('CDN 403 Forbidden'));
+
+      await service.playTrack(track1);
+
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.message, 'Track stream failed (1)');
+      expect(entry.stack, isNotNull);
+    });
 
     test(
       'after a failed track the next track plays without restarting',
@@ -386,6 +415,9 @@ void main() {
         equals(PlaybackProcessingState.idle),
       );
       expect(service.playbackData.error, isNotNull);
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.message, 'Selected stream failed (1)');
     });
 
     test(

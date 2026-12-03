@@ -3,6 +3,7 @@ import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/models/section_state.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/cubit/safe_cubit.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/widgets/media/media_card_metrics.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/search_repository.dart';
 import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptions.dart';
@@ -54,7 +55,13 @@ class SearchCubit extends SafeCubit<SearchState> {
     try {
       final chips = await _search.chips();
       if (!isClosed) emit(state.copyWith(chips: chips));
-    } catch (_) {
+    } catch (error, stack) {
+      AppLog.instance.warn(
+        AppLogArea.metadata,
+        'Search chips failed',
+        error: error,
+        stack: stack,
+      );
       if (!isClosed) emit(state.copyWith(chips: SearchCategory.values));
     }
   }
@@ -99,7 +106,13 @@ class SearchCubit extends SafeCubit<SearchState> {
     if (cleanQuery.isEmpty) return;
 
     if (!_search.hasMetadata) {
-      emit(_activeError(state, PluginNotLoadedException(), keepData: false));
+      final error = PluginNotLoadedException();
+      AppLog.instance.warn(
+        AppLogArea.metadata,
+        'Search requested without a metadata plugin',
+        error: error,
+      );
+      emit(_activeError(state, error, keepData: false));
       return;
     }
 
@@ -160,12 +173,18 @@ class SearchCubit extends SafeCubit<SearchState> {
             state.copyWith(all: SectionState.success(results)),
           );
       }
-    } catch (e) {
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Search failed ($cleanQuery)',
+        error: error,
+        stack: stack,
+      );
       final emitted = _emitIfCurrent(
         seq,
-        _activeError(state, e, keepData: false),
+        _activeError(state, error, keepData: false),
       );
-      if (emitted && e.needsNotice) _notices.emit(Notice.error(e));
+      if (emitted && error.needsNotice) _notices.emit(Notice.error(error));
     }
   }
 
@@ -262,12 +281,18 @@ class SearchCubit extends SafeCubit<SearchState> {
         case SearchFilter.all:
           break;
       }
-    } catch (e) {
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Search load more failed (${state.query})',
+        error: error,
+        stack: stack,
+      );
       final emitted = _emitIfCurrent(
         seq,
-        _activeError(state, e, keepData: true),
+        _activeError(state, error, keepData: true),
       );
-      if (emitted && e.needsNotice) _notices.emit(Notice.error(e));
+      if (emitted && error.needsNotice) _notices.emit(Notice.error(error));
     }
   }
 

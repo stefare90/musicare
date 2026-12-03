@@ -1,4 +1,5 @@
 import 'package:music_are/core/cubit/safe_cubit.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/plugin/management/data/services/plugin_manager.dart';
 import 'package:music_are/features/plugin/management/presentation/cubit/plugin_manager_state.dart';
@@ -17,18 +18,21 @@ class PluginManagerCubit extends SafeCubit<PluginManagerState> {
         }),
       );
 
-  Future<void> refresh({
-    bool force = false,
-    bool fetchCatalog = true,
-  }) async {
+  Future<void> refresh({bool force = false, bool fetchCatalog = true}) async {
     if (force) {
       try {
         await _manager.reloadCatalog();
-      } catch (e) {
+      } catch (error, stack) {
         // The forced refresh is catalog-wide: it fails for every slot at once,
         // and the installed manifests already known are left untouched.
+        AppLog.instance.error(
+          AppLogArea.plugin,
+          'Plugin catalog reload failed',
+          error: error,
+          stack: stack,
+        );
         for (final type in PluginType.values) {
-          _setSlot(type, state.slot(type).copyWith(error: e));
+          _setSlot(type, state.slot(type).copyWith(error: error));
         }
         return;
       }
@@ -41,16 +45,24 @@ class PluginManagerCubit extends SafeCubit<PluginManagerState> {
         );
         _setSlot(
           type,
-          state.slot(type).copyWith(
-            installed: snapshot.installed,
-            remote: snapshot.remote,
-            updateAvailable: snapshot.updateAvailable,
-            incompatible: snapshot.incompatible,
-            error: null,
-          ),
+          state
+              .slot(type)
+              .copyWith(
+                installed: snapshot.installed,
+                remote: snapshot.remote,
+                updateAvailable: snapshot.updateAvailable,
+                incompatible: snapshot.incompatible,
+                error: null,
+              ),
         );
-      } catch (e) {
-        _setSlot(type, state.slot(type).copyWith(error: e));
+      } catch (error, stack) {
+        AppLog.instance.error(
+          AppLogArea.plugin,
+          'Plugin status failed (${type.name})',
+          error: error,
+          stack: stack,
+        );
+        _setSlot(type, state.slot(type).copyWith(error: error));
       }
     }
   }
@@ -60,24 +72,20 @@ class PluginManagerCubit extends SafeCubit<PluginManagerState> {
   Future<void> reinstall(PluginType type) async {
     var target = state.slot(type).remote;
     if (target == null) {
-      _setSlot(
-        type,
-        state.slot(type).copyWith(phase: PluginSlotPhase.busy),
-      );
+      _setSlot(type, state.slot(type).copyWith(phase: PluginSlotPhase.busy));
       try {
-        final snapshot = await _manager.snapshot(
-          type,
-          fetchCatalog: true,
-        );
+        final snapshot = await _manager.snapshot(type, fetchCatalog: true);
         _setSlot(
           type,
-          state.slot(type).copyWith(
-            installed: snapshot.installed,
-            remote: snapshot.remote,
-            updateAvailable: snapshot.updateAvailable,
-            incompatible: snapshot.incompatible,
-            phase: PluginSlotPhase.idle,
-          ),
+          state
+              .slot(type)
+              .copyWith(
+                installed: snapshot.installed,
+                remote: snapshot.remote,
+                updateAvailable: snapshot.updateAvailable,
+                incompatible: snapshot.incompatible,
+                phase: PluginSlotPhase.idle,
+              ),
         );
         target = snapshot.remote ?? snapshot.installed;
       } catch (e) {
@@ -119,12 +127,23 @@ class PluginManagerCubit extends SafeCubit<PluginManagerState> {
           phase: PluginSlotPhase.idle,
         ),
       );
+      AppLog.instance.info(
+        AppLogArea.plugin,
+        'Plugin ${type.name} activated (${manifest.id} ${manifest.version})',
+      );
     } catch (e) {
       _fail(type, e);
     }
   }
 
   void _fail(PluginType type, Object error) {
+    if (error is! PluginActivationException) {
+      AppLog.instance.error(
+        AppLogArea.plugin,
+        'Plugin ${type.name} operation failed',
+        error: error,
+      );
+    }
     _setSlot(
       type,
       state.slot(type).copyWith(phase: PluginSlotPhase.idle, error: error),

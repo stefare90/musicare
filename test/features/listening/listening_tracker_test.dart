@@ -282,11 +282,11 @@ void main() {
         () async {
       final failing = RecordingSink()..error = Exception('broken sink');
       final healthy = RecordingSink();
-      final log = AppLog();
+      final log = AppLog.instance;
+      log.clear();
       final isolated = ListeningTracker(
         playback: controller.stream,
         sinks: [failing, healthy],
-        log: log,
       )..start();
       addTearDown(isolated.dispose);
 

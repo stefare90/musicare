@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/cubit/safe_cubit.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/models/section_state.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/widgets/media/media_card_metrics.dart';
@@ -149,8 +150,14 @@ class LibraryCubit extends SafeCubit<LibraryState> {
         await _savedMedia.refresh(MediaItemType.playlist);
       }
       return playlist;
-    } catch (e) {
-      _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Playlist creation failed',
+        error: error,
+        stack: stack,
+      );
+      _notices.emit(Notice.error(error));
       return null;
     }
   }
@@ -164,11 +171,19 @@ class LibraryCubit extends SafeCubit<LibraryState> {
         limit: _gridPageSize,
       );
       emit(state.copyWith(playlists: SectionState.success(result)));
-    } catch (e) {
-      emit(
-        state.copyWith(playlists: SectionState.error(e, state.playlists.data)),
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Library playlists failed',
+        error: error,
+        stack: stack,
       );
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+      emit(
+        state.copyWith(
+          playlists: SectionState.error(error, state.playlists.data),
+        ),
+      );
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     } finally {
       _reloading.remove(LibrarySection.playlists);
     }
@@ -183,9 +198,19 @@ class LibraryCubit extends SafeCubit<LibraryState> {
         limit: _gridPageSize,
       );
       emit(state.copyWith(albums: SectionState.success(result)));
-    } catch (e) {
-      emit(state.copyWith(albums: SectionState.error(e, state.albums.data)));
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Library albums failed',
+        error: error,
+        stack: stack,
+      );
+      emit(
+        state.copyWith(
+          albums: SectionState.error(error, state.albums.data),
+        ),
+      );
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     } finally {
       _reloading.remove(LibrarySection.albums);
     }
@@ -200,9 +225,19 @@ class LibraryCubit extends SafeCubit<LibraryState> {
         limit: _gridPageSize,
       );
       emit(state.copyWith(artists: SectionState.success(result)));
-    } catch (e) {
-      emit(state.copyWith(artists: SectionState.error(e, state.artists.data)));
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Library artists failed',
+        error: error,
+        stack: stack,
+      );
+      emit(
+        state.copyWith(
+          artists: SectionState.error(error, state.artists.data),
+        ),
+      );
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     } finally {
       _reloading.remove(LibrarySection.artists);
     }
@@ -227,9 +262,15 @@ class LibraryCubit extends SafeCubit<LibraryState> {
         limit: _gridPageSize,
       );
       emit(update(SectionState.success(combined)));
-    } catch (e) {
-      emit(update(SectionState.error(e, current.data)));
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Library $T load more failed',
+        error: error,
+        stack: stack,
+      );
+      emit(update(SectionState.error(error, current.data)));
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     }
   }
 

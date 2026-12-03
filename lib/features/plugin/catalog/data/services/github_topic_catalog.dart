@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/services/network_service.dart';
 import 'package:music_are/features/plugin/shared/data/services/plugin_catalog.dart';
 import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptions.dart';
@@ -86,19 +87,23 @@ class GitHubTopicCatalog implements PluginCatalog {
       final zips = <String, Uint8List>{};
 
       for (final item in items) {
+        var repositoryName = 'unknown';
         try {
           final repo = item as Map<String, dynamic>;
-          final manifest = await _latestManifestFor(
-            repo['full_name'] as String,
-            zips,
-          );
+          repositoryName = repo['full_name'] as String? ?? repositoryName;
+          final manifest = await _latestManifestFor(repositoryName, zips);
           if (manifest != null) {
             manifests[manifest.id] = manifest;
           }
         } on PluginQuotaExceededException {
           rethrow;
-        } catch (_) {
+        } catch (error) {
           // A broken repository does not hide the other available plugins.
+          AppLog.instance.debug(
+            AppLogArea.plugin,
+            'Skipping a broken repository ($repositoryName)',
+            error: error,
+          );
         }
       }
 

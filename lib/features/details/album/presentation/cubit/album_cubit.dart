@@ -1,6 +1,7 @@
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/cubit/safe_cubit.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/utils/fetch_all_pages.dart';
 import 'package:music_are/features/details/album/presentation/cubit/album_state.dart';
 import 'package:music_are/features/player/data/models/pending_source.dart';
@@ -13,11 +14,18 @@ class AlbumCubit extends SafeCubit<AlbumState> {
   final NoticeBus _notices;
   bool _isFetchingMoreTracks = false;
 
-  AlbumCubit(this._media, this._notices) : super(AlbumInitialState());
+  AlbumCubit(this._media, this._notices)
+    : super(AlbumInitialState());
 
   Future<void> loadAlbum(Album album) async {
     if (!_media.hasMetadata) {
-      emit(AlbumErrorState(error: PluginNotLoadedException(), album: album));
+      final error = PluginNotLoadedException();
+      AppLog.instance.warn(
+        AppLogArea.metadata,
+        'Album requested without a metadata plugin (${album.id})',
+        error: error,
+      );
+      emit(AlbumErrorState(error: error, album: album));
       return;
     }
 
@@ -33,9 +41,15 @@ class AlbumCubit extends SafeCubit<AlbumState> {
           : album;
 
       emit(AlbumLoadedState(album: fullAlbum, tracks: result));
-    } catch (e) {
-      emit(AlbumErrorState(error: e, album: album));
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Album tracks failed (${album.id})',
+        error: error,
+        stack: stack,
+      );
+      emit(AlbumErrorState(error: error, album: album));
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     }
   }
 
@@ -72,15 +86,21 @@ class AlbumCubit extends SafeCubit<AlbumState> {
       );
 
       emit(currentState.copyWith(tracks: updatedResult));
-    } catch (e) {
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Album tracks load more failed (${currentState.album.id})',
+        error: error,
+        stack: stack,
+      );
       emit(
         AlbumLoadMoreErrorState(
           album: currentState.album,
           tracks: currentState.tracks,
-          error: e,
+          error: error,
         ),
       );
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     } finally {
       _isFetchingMoreTracks = false;
     }

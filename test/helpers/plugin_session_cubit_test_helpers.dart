@@ -1,11 +1,11 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:music_are/core/cubit/safe_cubit.dart';
 import 'package:music_are/features/plugin/shared/presentation/cubit/plugin_session_cubit.dart';
 import 'package:music_are/features/plugin/shared/data/capabilities/plugin_lifecycle.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_auth_state.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_manifest.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_type.dart';
 
-class TestPluginSessionCubit extends Cubit<PluginSessionState>
+class TestPluginSessionCubit extends SafeCubit<PluginSessionState>
     implements PluginSessionCubit {
   TestPluginSessionCubit({
     PluginLifecycleState? metadata,

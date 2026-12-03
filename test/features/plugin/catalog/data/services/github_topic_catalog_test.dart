@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:http/http.dart' as http;
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/core/services/network_service.dart';
@@ -48,6 +49,7 @@ void main() {
 
   late MockNetworkService network;
   late GitHubTopicCatalog catalog;
+  late AppLog log;
   late DateTime now;
   late Uint8List metadataBytes;
   late Uint8List audioBytes;
@@ -55,6 +57,8 @@ void main() {
   setUp(() {
     network = MockNetworkService();
     now = DateTime(2026, 10, 26, 12);
+    log = AppLog.instance;
+    log.clear();
     catalog = GitHubTopicCatalog(
       networkService: network,
       now: () => now,
@@ -211,13 +215,17 @@ void main() {
   test('a broken repository does not hide the others', () async {
     when(
       () => network.get(Uri.parse(metadataRelease)),
-    ).thenAnswer((_) async => http.Response('not found', 404));
+    ).thenAnswer((_) async => http.Response('not json', 200));
 
     final manifests = await catalog.latest(PluginType.metadata);
 
     expect(manifests, isEmpty);
     final audio = await catalog.latest(PluginType.audioSource);
     expect(audio.keys, ['org.musicare.audiosource.test']);
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.plugin);
+    expect(entry.level, AppLogLevel.debug);
+    expect(entry.message, 'Skipping a broken repository ($metadataRepo)');
   });
 
   test('an exhausted quota fails the reload instead of emptying the catalog', () async {

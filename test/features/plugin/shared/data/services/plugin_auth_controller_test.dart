@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/services/preferences_service.dart';
 import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptions.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_auth_state.dart';
@@ -48,6 +49,7 @@ void main() {
   late bool available;
   late String? activeId;
   late PluginAuthController controller;
+  late AppLog log;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -55,6 +57,8 @@ void main() {
     preferences = PreferencesService(await SharedPreferences.getInstance());
     available = true;
     activeId = pluginId;
+    log = AppLog.instance;
+    log.clear();
     controller = PluginAuthController(
       available: () => available,
       activePluginId: () => activeId,
@@ -62,6 +66,18 @@ void main() {
       preferences: preferences,
       isUnsupported: (error) => error is Unsupported,
     );
+  });
+
+  test('logs a failed refresh', () async {
+    flow.statusError = Exception('offline');
+
+    await controller.refresh();
+
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.auth);
+    expect(entry.level, AppLogLevel.warn);
+    expect(entry.message, 'Account refresh failed');
+    expect(entry.stack, isNotNull);
   });
 
   test('refresh is unavailable when the plugin is not loaded', () async {
@@ -78,6 +94,7 @@ void main() {
     await controller.refresh();
 
     expect(controller.authState.status, PluginAuthStatus.unavailable);
+    expect(log.snapshot(), isEmpty);
     expect(controller.authState.error, isNull);
   });
 

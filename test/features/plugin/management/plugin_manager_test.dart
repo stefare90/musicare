@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/core/services/preferences_service.dart';
 import 'package:music_are/features/plugin/management/data/services/plugin_manager.dart';
@@ -48,6 +49,7 @@ void main() {
   late MockPluginStorage storage;
   late MockPreferencesService preferences;
   late PluginManager manager;
+  late AppLog log;
 
   final installed = manifest();
   final remote = manifest(version: '2.0.0');
@@ -111,6 +113,9 @@ void main() {
       },
     );
 
+    log = AppLog.instance;
+
+    log.clear();
     manager = PluginManager(
       registry: PluginRegistry([PluginEntry(lifecycle: runtime, auth: auth)]),
       catalog: catalog,
@@ -156,6 +161,20 @@ void main() {
         installed.version,
       ),
     ).called(1);
+  });
+
+  test('logs a failed initialization load', () async {
+    when(
+      () => runtime.load(any(), any()),
+    ).thenAnswer((_) async => throw Exception('offline'));
+
+    await manager.initialize();
+
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.plugin);
+    expect(entry.level, AppLogLevel.warn);
+    expect(entry.message, 'Plugin initialization failed (metadata)');
+    expect(entry.stack, isNotNull);
   });
 
   test('initialize skips a plugin without a version pointer', () async {
@@ -281,6 +300,29 @@ void main() {
       verify(() => preferences.removePluginScopedKeys(installed.id)).called(1);
     },
   );
+
+  test('logs a failed logout before a switch', () async {
+    final bytes = Uint8List.fromList([1, 2, 3]);
+    when(() => catalog.download(target)).thenAnswer((_) async => bytes);
+    when(
+      () => storage.install(
+        PluginType.metadata,
+        bytes,
+        validate: any(named: 'validate'),
+      ),
+    ).thenAnswer((_) async => (manifest: target, versionDir: '1.0.0'));
+    when(() => auth.logout()).thenThrow(Exception('offline'));
+
+    await manager.apply(PluginType.metadata, target);
+
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.auth);
+    expect(entry.level, AppLogLevel.warn);
+    expect(entry.message, 'Logout before plugin switch failed (metadata)');
+    verify(
+      () => preferences.setActivePluginId(PluginType.metadata, target.id),
+    ).called(1);
+  });
 
   test('a failed activation keeps the active plugin and its pointer', () async {
     final bytes = Uint8List.fromList([1, 2, 3]);

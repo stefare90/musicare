@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/services/preferences_service.dart';
 import 'package:music_are/features/player/data/models/playback_data.dart';
@@ -49,6 +50,10 @@ void main() {
   group('PlayerCubit Pure Service Delegate Tests', () {
     late MockAudioPlayerService mockAudioService;
     late NoticeBus notices;
+    late AppLog log;
+    late MockMediaRepository media;
+    late MockUserSession user;
+    late MockPreferencesService preferences;
     late PlayerCubit cubit;
 
     late StreamController<PlaybackData> snapshotController;
@@ -76,14 +81,17 @@ void main() {
       ).thenAnswer((_) async {});
 
       when(() => mockAudioService.next()).thenAnswer((_) async {});
+      when(() => mockAudioService.rewindAndPause()).thenAnswer((_) async {});
       when(() => mockAudioService.previous()).thenAnswer((_) async {});
       when(() => mockAudioService.togglePlayPause()).thenAnswer((_) async {});
       when(() => mockAudioService.toggleShuffle()).thenReturn(null);
       when(() => mockAudioService.dispose()).thenAnswer((_) async {});
 
-      final media = MockMediaRepository();
-      final user = MockUserSession();
-      final preferences = MockPreferencesService();
+      media = MockMediaRepository();
+      user = MockUserSession();
+      preferences = MockPreferencesService();
+      log = AppLog.instance;
+      log.clear();
       when(() => user.isAuthenticated).thenReturn(false);
       when(() => preferences.getInfiniteMusic()).thenReturn(false);
 
@@ -204,6 +212,59 @@ void main() {
     test('delegates toggleShuffle call directly to service', () {
       cubit.toggleShuffle();
       verify(() => mockAudioService.toggleShuffle()).called(1);
+    });
+
+    test('logs radio requested without an account', () async {
+      await cubit.startRadio(track1);
+
+      final entry = log.snapshot().single;
+      expect(entry.area, AppLogArea.auth);
+      expect(entry.level, AppLogLevel.warn);
+      expect(entry.message, 'Radio requested without an account (1)');
+    });
+
+    test('logs a radio with no results', () async {
+      when(() => user.isAuthenticated).thenReturn(true);
+      when(() => media.radio('1')).thenAnswer((_) async => const []);
+
+      await cubit.startRadio(track1);
+
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.info);
+      expect(entry.message, 'Radio returned no tracks (1)');
+    });
+
+    test('logs a failed radio start', () async {
+      when(() => user.isAuthenticated).thenReturn(true);
+      when(() => media.radio('1')).thenAnswer((_) async => throw Exception('offline'));
+
+      await cubit.startRadio(track1);
+
+      final entry = log.snapshot().single;
+      expect(entry.area, AppLogArea.player);
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.message, 'Radio start failed (1)');
+      expect(entry.stack, isNotNull);
+    });
+
+    test('logs a failed radio continuation as debug', () async {
+      when(() => user.isAuthenticated).thenReturn(true);
+      when(() => preferences.getInfiniteMusic()).thenReturn(true);
+      when(
+        () => media.radio('1'),
+      ).thenAnswer((_) async => throw Exception('offline'));
+
+      snapshotController.add(
+        PlaybackData(
+          processingState: PlaybackProcessingState.completed,
+          queue: const PlaybackQueue().setQueue([track1]),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.debug);
+      expect(entry.message, 'Radio continuation failed (1)');
     });
   });
 }

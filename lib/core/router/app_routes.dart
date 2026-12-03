@@ -26,4 +26,6 @@ abstract class AppRoutes {
   static const String settingsAbout = '$settings/$settingsAboutSegment';
   static const String settingsUpdateSegment = 'update';
   static const String settingsUpdate = '$settings/$settingsUpdateSegment';
+  static const String settingsLogsSegment = 'logs';
+  static const String settingsLogs = '$settings/$settingsLogsSegment';
 }

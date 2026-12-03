@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/media_repository.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/details/album/presentation/cubit/album_cubit.dart';
 import 'package:music_are/features/details/album/presentation/cubit/album_state.dart';
@@ -22,6 +23,7 @@ void main() {
     late MockMetadataPlugin mockMetadataPlugin;
     late MockAlbumService mockAlbumService;
     late NoticeBus noticeBus;
+    late AppLog log;
     late AlbumCubit cubit;
 
     final testAlbum = Album(
@@ -52,6 +54,8 @@ void main() {
       mockAlbumService = MockAlbumService();
 
       noticeBus = NoticeBus();
+      log = AppLog.instance;
+      log.clear();
       cubit = AlbumCubit(MediaRepository(mockPluginEngine), noticeBus);
     });
 
@@ -78,6 +82,11 @@ void main() {
       );
 
       await cubit.loadAlbum(testAlbum);
+
+      final entry = log.snapshot().single;
+      expect(entry.area, AppLogArea.metadata);
+      expect(entry.level, AppLogLevel.warn);
+      expect(entry.message, contains('al1'));
     });
 
     test(
@@ -182,6 +191,12 @@ void main() {
       expect(cubit.state, isA<AlbumErrorState>());
       expect(notices, hasLength(1));
       expect((notices.single as ErrorNotice).error, same(error));
+      final entry = log.snapshot().single;
+      expect(entry.area, AppLogArea.metadata);
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.message, 'Album tracks failed (al1)');
+      expect(entry.error, contains('sign in'));
+      expect(entry.stack, isNotNull);
       await subscription.cancel();
     });
 
@@ -199,7 +214,39 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(notices, isEmpty);
+      final entry = log.snapshot().single;
+      expect(entry.area, AppLogArea.metadata);
+      expect(entry.level, AppLogLevel.error);
       await subscription.cancel();
+    });
+
+    test('a failed load-more is logged with the album id', () async {
+      when(() => mockPluginEngine.hasMetadata).thenReturn(true);
+      when(() => mockPluginEngine.metadata).thenReturn(mockMetadataPlugin);
+      when(() => mockMetadataPlugin.album).thenReturn(mockAlbumService);
+      when(() => mockAlbumService.getAlbum('al1')).thenAnswer(
+        (_) async => testAlbum,
+      );
+      when(
+        () => mockAlbumService.tracks('al1', offset: 0, limit: 20),
+      ).thenAnswer(
+        (_) async => PaginatedResult<Track>(
+          items: [createTrack('t1', 'Track 1')],
+          total: 2,
+          offset: 0,
+          limit: 20,
+        ),
+      );
+      when(
+        () => mockAlbumService.tracks('al1', offset: 1, limit: 20),
+      ).thenThrow(Exception('network'));
+
+      await cubit.loadAlbum(testAlbum);
+      await cubit.loadMoreTracks();
+
+      final entry = log.snapshot().single;
+      expect(entry.level, AppLogLevel.error);
+      expect(entry.message, 'Album tracks load more failed (al1)');
     });
 
     group('pendingSource', () {

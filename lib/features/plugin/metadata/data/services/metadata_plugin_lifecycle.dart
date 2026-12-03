@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/features/plugin/metadata/data/services/metadata_plugin_engine.dart';
 import 'package:music_are/features/plugin/shared/data/capabilities/plugin_lifecycle.dart';
 import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptions.dart';
@@ -43,12 +44,28 @@ class MetadataPluginLifecycle implements PluginLifecycle {
         codeDir: codeDir,
         dataDir: (await _storage.dataDir(PluginType.metadata, pluginId)).path,
       );
-      _emit(PluginLifecycleState.loaded(_engine.metadataManifest!));
+      final manifest = _engine.metadataManifest!;
+      _emit(PluginLifecycleState.loaded(manifest));
+      AppLog.instance.info(
+        AppLogArea.plugin,
+        'Metadata plugin loaded (${manifest.id} ${manifest.version})',
+      );
       return null;
     } on IncompatibleSdkVersionException catch (error) {
+      AppLog.instance.warn(
+        AppLogArea.plugin,
+        'Metadata plugin incompatible (${error.manifest.id} ${error.manifest.version})',
+        error: error,
+      );
       _emit(PluginLifecycleState.incompatible(error.manifest));
       return error;
-    } catch (error) {
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.plugin,
+        'Metadata plugin load failed ($pluginId)',
+        error: error,
+        stack: stack,
+      );
       _emit(PluginLifecycleState.failure(error));
       return error;
     }

@@ -1,6 +1,7 @@
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/cubit/safe_cubit.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/utils/fetch_all_pages.dart';
 import 'package:music_are/core/models/section_state.dart';
 import 'package:music_are/features/details/artist/presentation/cubit/artist_state.dart';
@@ -22,6 +23,11 @@ class ArtistCubit extends SafeCubit<ArtistState> {
   Future<void> loadArtist() async {
     if (!_media.hasMetadata) {
       final error = PluginNotLoadedException();
+      AppLog.instance.warn(
+        AppLogArea.metadata,
+        'Artist requested without a metadata plugin (${state.artist.id})',
+        error: error,
+      );
       emit(
         state.copyWith(
           topTracks: SectionState.error(error, state.topTracks.data),
@@ -45,8 +51,20 @@ class ArtistCubit extends SafeCubit<ArtistState> {
           .then((fullArtist) {
             emit(state.copyWith(artist: fullArtist));
           })
-          .catchError((_) {});
-    } catch (_) {}
+          .catchError((Object error) {
+            AppLog.instance.debug(
+              AppLogArea.metadata,
+              'Artist details failed ($id)',
+              error: error,
+            );
+          });
+    } catch (error) {
+      AppLog.instance.debug(
+        AppLogArea.metadata,
+        'Artist details failed ($id)',
+        error: error,
+      );
+    }
   }
 
   void fetchTopTracks({int offset = 0, int limit = 6}) {
@@ -58,6 +76,11 @@ class ArtistCubit extends SafeCubit<ArtistState> {
           emit(state.copyWith(topTracks: SectionState.success(tracks)));
         })
         .catchError((Object e) {
+          AppLog.instance.error(
+            AppLogArea.metadata,
+            'Artist top tracks failed (${state.artist.id})',
+            error: e,
+          );
           emit(
             state.copyWith(
               topTracks: SectionState.error(e, state.topTracks.data),
@@ -92,9 +115,15 @@ class ArtistCubit extends SafeCubit<ArtistState> {
       );
 
       emit(state.copyWith(topTracks: SectionState.success(updatedResult)));
-    } catch (e) {
-      emit(state.copyWith(topTracks: SectionState.error(e, currentData)));
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Artist top tracks load more failed (${state.artist.id})',
+        error: error,
+        stack: stack,
+      );
+      emit(state.copyWith(topTracks: SectionState.error(error, currentData)));
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     } finally {
       _isFetchingMoreTopTracks = false;
     }
@@ -109,6 +138,11 @@ class ArtistCubit extends SafeCubit<ArtistState> {
           emit(state.copyWith(albums: SectionState.success(albums)));
         })
         .catchError((Object e) {
+          AppLog.instance.error(
+            AppLogArea.metadata,
+            'Artist albums failed (${state.artist.id})',
+            error: e,
+          );
           emit(
             state.copyWith(albums: SectionState.error(e, state.albums.data)),
           );
@@ -141,9 +175,15 @@ class ArtistCubit extends SafeCubit<ArtistState> {
       );
 
       emit(state.copyWith(albums: SectionState.success(updatedResult)));
-    } catch (e) {
-      emit(state.copyWith(albums: SectionState.error(e, currentData)));
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Artist albums load more failed (${state.artist.id})',
+        error: error,
+        stack: stack,
+      );
+      emit(state.copyWith(albums: SectionState.error(error, currentData)));
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     } finally {
       _isFetchingMoreAlbums = false;
     }
@@ -174,9 +214,15 @@ class ArtistCubit extends SafeCubit<ArtistState> {
       );
 
       emit(state.copyWith(related: SectionState.success(updatedResult)));
-    } catch (e) {
-      emit(state.copyWith(related: SectionState.error(e, currentData)));
-      if (e.needsNotice) _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.error(
+        AppLogArea.metadata,
+        'Artist related load more failed (${state.artist.id})',
+        error: error,
+        stack: stack,
+      );
+      emit(state.copyWith(related: SectionState.error(error, currentData)));
+      if (error.needsNotice) _notices.emit(Notice.error(error));
     } finally {
       _isFetchingMoreRelated = false;
     }
@@ -191,6 +237,11 @@ class ArtistCubit extends SafeCubit<ArtistState> {
           emit(state.copyWith(related: SectionState.success(related)));
         })
         .catchError((Object e) {
+          AppLog.instance.error(
+            AppLogArea.metadata,
+            'Artist related failed (${state.artist.id})',
+            error: e,
+          );
           emit(
             state.copyWith(related: SectionState.error(e, state.related.data)),
           );

@@ -1,4 +1,5 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:music_are/core/cubit/safe_cubit.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/update/data/exceptions/app_update_failures.dart';
 import 'package:music_are/features/update/data/models/installed_app.dart';
@@ -8,7 +9,7 @@ import 'package:music_are/features/update/data/services/app_update_checker.dart'
 import 'package:music_are/features/update/presentation/cubit/app_update_state.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-class AppUpdateCubit extends Cubit<AppUpdateState> {
+class AppUpdateCubit extends SafeCubit<AppUpdateState> {
   final AppUpdateChecker _checker;
   final AppUpdateDownloader _downloader;
   final AppUpdateInstaller _installer;
@@ -58,8 +59,18 @@ class AppUpdateCubit extends Cubit<AppUpdateState> {
     } on AppUpdateFailure catch (failure) {
       if (isClosed) return;
       if (silent) {
+        AppLog.instance.debug(
+          AppLogArea.update,
+          'Startup update check failed',
+          error: failure,
+        );
         emit(AppUpdateState.idle(installed));
       } else {
+        AppLog.instance.error(
+          AppLogArea.update,
+          'Update check failed',
+          error: failure,
+        );
         emit(AppUpdateState.failed(failure, installed: installed));
         _notices.emit(Notice.error(failure));
       }
@@ -117,6 +128,11 @@ class AppUpdateCubit extends Cubit<AppUpdateState> {
       emit(AppUpdateState.available(installed, update));
     } on AppUpdateFailure catch (failure) {
       if (isClosed) return;
+      AppLog.instance.error(
+        AppLogArea.update,
+        'Update install failed',
+        error: failure,
+      );
       emit(
         AppUpdateState.failed(failure, installed: installed, update: update),
       );

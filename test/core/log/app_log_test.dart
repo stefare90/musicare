@@ -208,6 +208,35 @@ void main() {
     });
   });
 
+  group('clear', () {
+    test('empties the snapshot and keeps the buffer usable', () {
+      final log = newLog();
+      log.info(AppLogArea.ui, 'first');
+      log.warn(AppLogArea.audio, 'second');
+
+      log.clear();
+
+      expect(log.snapshot(), isEmpty);
+
+      log.info(AppLogArea.metadata, 'third');
+      expect(log.snapshot().single.message, 'third');
+      expect(log.snapshot().single.sequence, greaterThan(2));
+    });
+  });
+
+  group('redact', () {
+    test('applies the same redaction to an assembled text', () {
+      final redacted = AppLog.redact(
+        'Authorization: Bearer abc123\ntoken=secret\nsee eyJhbGciOi.eyJzdWIi.c2ln',
+      );
+
+      expect(redacted, isNot(contains('secret')));
+      expect(redacted, isNot(contains('abc123')));
+      expect(redacted, isNot(contains('eyJhbGciOi')));
+      expect(redacted, contains('***'));
+    });
+  });
+
   group('truncation', () {
     test('truncates message and error to 2 KB and stack to 4 KB', () {
       final log = newLog();

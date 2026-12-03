@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/library_repository.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/library/presentation/cubit/liked_tracks_cubit.dart';
 import 'package:music_are/features/plugin/metadata/data/services/metadata_plugin_engine.dart';
@@ -56,6 +57,7 @@ void main() {
   late MockUserService user;
   late NoticeBus notices;
   late LikedTracksCubit cubit;
+  late AppLog log;
   late TestUserCubit savedMedia;
   late FakeFavorites favorites;
 
@@ -84,6 +86,8 @@ void main() {
     notices = NoticeBus();
     savedMedia = TestUserCubit(testUserState());
     favorites = FakeFavorites({'t1', 't2'});
+    log = AppLog.instance;
+    log.clear();
     cubit = LikedTracksCubit(
       LibraryRepository(engine),
       notices,
@@ -117,6 +121,43 @@ void main() {
 
     expect(cubit.state.tracks.data.items.single.id, 't1');
     expect(cubit.state.tracks.error, isNull);
+  });
+
+  test('logs a failed load', () async {
+    when(
+      () => user.savedTracks(offset: 0, limit: 20),
+    ).thenAnswer((_) async => throw Exception('offline'));
+
+    await cubit.load();
+
+    final entry = log.snapshot().single;
+    expect(entry.area, AppLogArea.metadata);
+    expect(entry.level, AppLogLevel.error);
+    expect(entry.message, 'Liked tracks failed');
+    expect(entry.stack, isNotNull);
+  });
+
+  test('logs a failed load-more', () async {
+    when(
+      () => user.savedTracks(offset: 0, limit: 20),
+    ).thenAnswer(
+      (_) async => PaginatedResult<Track>(
+        items: [track],
+        total: 2,
+        offset: 0,
+        limit: 20,
+      ),
+    );
+    when(
+      () => user.savedTracks(offset: 1, limit: 20),
+    ).thenAnswer((_) async => throw Exception('offline'));
+
+    await cubit.load();
+    await cubit.loadMore();
+
+    final entry = log.snapshot().single;
+    expect(entry.level, AppLogLevel.error);
+    expect(entry.message, 'Liked tracks load more failed');
   });
 
   test('loadMore appends the next page', () async {

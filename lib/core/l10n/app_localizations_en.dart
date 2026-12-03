@@ -806,6 +806,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAboutRow => 'About';
 
   @override
+  String get settingsSupportSection => 'Support';
+
+  @override
+  String get settingsLogsRow => 'Logs';
+
+  @override
+  String get logsTitle => 'Logs';
+
+  @override
+  String get logsEmpty => 'No events yet';
+
+  @override
+  String get logsRefresh => 'Refresh';
+
+  @override
+  String get logsCopy => 'Copy';
+
+  @override
+  String get logsClear => 'Clear';
+
+  @override
+  String get logsClearTitle => 'Clear log?';
+
+  @override
+  String get logsClearMessage =>
+      'All events will be removed. This cannot be undone.';
+
+  @override
+  String get logsCopied => 'Copied';
+
+  @override
+  String get logsUnknown => 'Unknown';
+
+  @override
   String get updateAvailableTitle => 'Update available';
 
   @override

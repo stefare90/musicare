@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:musicare_host_sdk/auth.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/cubit/safe_cubit.dart';
+import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/library_repository.dart';
 import 'package:music_are/features/plugin/shared/data/capabilities/plugin_auth.dart';
@@ -22,8 +23,11 @@ class UserCubit extends SafeCubit<UserState>
         UserFavorites,
         UserSavedMediaIndex,
         UserPlaylistEdits {
-  UserCubit(this._account, this._library, this._notices, this._playlists)
-    : super(const UserState()) {
+  UserCubit(
+    this._account,
+    this._library,
+    this._notices,
+    this._playlists) : super(const UserState()) {
     _authSubscription = _account.authChanges.listen(_onAuthChanged);
   }
 
@@ -77,7 +81,14 @@ class UserCubit extends SafeCubit<UserState>
 
     try {
       await _account.refresh();
-    } catch (_) {}
+    } catch (error, stack) {
+      AppLog.instance.warn(
+        AppLogArea.auth,
+        'Account refresh failed',
+        error: error,
+        stack: stack,
+      );
+    }
     if (isClosed) return;
     final settled = _account.authState;
     if (settled.isAuthenticated) {
@@ -151,7 +162,12 @@ class UserCubit extends SafeCubit<UserState>
     _loading.add(type);
     try {
       _applyLoaded(type, await _loadIds(type), generation, notify: notify);
-    } catch (_) {
+    } catch (error) {
+      AppLog.instance.debug(
+        AppLogArea.metadata,
+        'Saved ${type.name} unavailable',
+        error: error,
+      );
     } finally {
       _loading.remove(type);
     }
@@ -229,10 +245,16 @@ class UserCubit extends SafeCubit<UserState>
       if (type == MediaItemType.playlist) {
         await _load(type);
       }
-    } catch (e) {
+    } catch (error, stack) {
+      AppLog.instance.warn(
+        AppLogArea.metadata,
+        'Saved ${type.name} toggle failed ($id)',
+        error: error,
+        stack: stack,
+      );
       _snapshot[type] = previous;
       emit(state.withIds(type, previous));
-      _notices.emit(Notice.error(e));
+      _notices.emit(Notice.error(error));
     }
   }
 
@@ -297,8 +319,14 @@ class UserCubit extends SafeCubit<UserState>
         _edits.add(PlaylistTracksChanged(playlistId, added: [trackId]));
       }
       return result;
-    } catch (e) {
-      _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.warn(
+        AppLogArea.metadata,
+        'Add track to playlist failed ($playlistId)',
+        error: error,
+        stack: stack,
+      );
+      _notices.emit(Notice.error(error));
       return null;
     }
   }
@@ -315,8 +343,14 @@ class UserCubit extends SafeCubit<UserState>
         _edits.add(PlaylistTracksChanged(playlistId, removed: [trackId]));
       }
       return true;
-    } catch (e) {
-      _notices.emit(Notice.error(e));
+    } catch (error, stack) {
+      AppLog.instance.warn(
+        AppLogArea.metadata,
+        'Remove track from playlist failed ($playlistId)',
+        error: error,
+        stack: stack,
+      );
+      _notices.emit(Notice.error(error));
       return false;
     }
   }

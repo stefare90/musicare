@@ -5,12 +5,10 @@ import 'package:music_are/features/plugin/metadata/data/services/metadata_plugin
 import 'package:music_are/features/plugin/metadata/presentation/cubit/user_cubit.dart';
 
 class MetadataHistorySink implements ListenSink {
-  MetadataHistorySink(this._engine, this._user, {AppLog? log})
-    : _log = log ?? AppLog.instance;
+  MetadataHistorySink(this._engine, this._user);
 
   final MetadataPluginEngine _engine;
   final UserSession _user;
-  final AppLog _log;
   String? _unsupportedPluginId;
 
   @override
@@ -24,13 +22,13 @@ class MetadataHistorySink implements ListenSink {
       await _engine.metadata.listen.record(event);
     } on MetadataUnsupportedException catch (error) {
       _unsupportedPluginId = pluginId;
-      _log.warn(
+      AppLog.instance.warn(
         AppLogArea.metadata,
         'Listening history is not supported by $pluginId',
         error: error,
       );
     } catch (error) {
-      _log.error(
+      AppLog.instance.error(
         AppLogArea.metadata,
         'Listening history delivery failed',
         error: error,
