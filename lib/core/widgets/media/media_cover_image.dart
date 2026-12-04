@@ -26,33 +26,61 @@ class MediaCoverImage extends StatelessWidget {
     this.showLoadingPlaceholder = true,
   });
 
-  String? _getBestImageUrl(BuildContext context, List<sdk.Image>? images) {
-    if (images == null || images.isEmpty) return null;
-    final validImages = images.where((i) => i.url.trim().isNotEmpty).toList();
-    if (validImages.isEmpty) return null;
-    final withWidth = validImages
-        .where((i) => i.width != null && i.width! > 0)
-        .toList();
-    if (withWidth.isNotEmpty) {
-      withWidth.sort((a, b) => a.width!.compareTo(b.width!));
-      final double? targetDp = width ?? height;
-      if (targetDp == null) {
-        return withWidth.last.url;
-      }
-      final mediaQuery = MediaQuery.maybeOf(context);
-      final pixelRatio = mediaQuery?.devicePixelRatio ?? 2.0;
-      final targetPx = targetDp * pixelRatio;
-      for (final img in withWidth) {
-        if (img.width! >= targetPx) {
-          return img.url;
-        }
-      }
-      return withWidth.last.url;
-    }
-    return validImages.first.url;
+  static const _fadeDuration = Duration(milliseconds: 180);
+
+  List<sdk.Image> _usableImages(List<sdk.Image>? images) {
+    if (images == null || images.isEmpty) return const [];
+    return images.where((i) => i.url.trim().isNotEmpty).toList();
   }
 
-  List<String> _getMosaicUrls(List<String> urls) {
+  List<sdk.Image> _sizedImagesByWidth(List<sdk.Image> usableImages) {
+    final sized = usableImages
+        .where((i) => i.width != null && i.width! > 0)
+        .toList();
+    sized.sort((a, b) => a.width!.compareTo(b.width!));
+    return sized;
+  }
+
+  // A request still in flight can fail, so only completed images count.
+  bool _isDecoded(String url) {
+    final status = PaintingBinding.instance.imageCache.statusForKey(
+      CachedNetworkImageProvider(url),
+    );
+    return !status.pending && (status.keepAlive || status.live);
+  }
+
+  sdk.Image _imageForDisplaySize(
+    BuildContext context,
+    List<sdk.Image> usableImages,
+  ) {
+    final sized = _sizedImagesByWidth(usableImages);
+    if (sized.isEmpty) return usableImages.first;
+    final double? targetDp = width ?? height;
+    if (targetDp == null) return sized.last;
+    final mediaQuery = MediaQuery.maybeOf(context);
+    final pixelRatio = mediaQuery?.devicePixelRatio ?? 2.0;
+    final targetPx = targetDp * pixelRatio;
+    for (final image in sized) {
+      if (image.width! >= targetPx) return image;
+    }
+    return sized.last;
+  }
+
+  String? _cachedPreviewUrl(
+    List<sdk.Image> usableImages,
+    sdk.Image displayImage,
+  ) {
+    final displayWidth = displayImage.width;
+    if (displayWidth == null) return null;
+    for (final image in _sizedImagesByWidth(usableImages).reversed) {
+      if (image.width! < displayWidth && _isDecoded(image.url)) {
+        return image.url;
+      }
+    }
+    return null;
+  }
+
+  List<String> _mosaicUrls(List<String> urls) {
     if (urls.length == 2) {
       return [urls[0], urls[1], urls[1], urls[0]];
     }
@@ -64,40 +92,55 @@ class MediaCoverImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final validUrls =
-        images
-            ?.map((i) => i.url)
-            .where((url) => url.trim().isNotEmpty)
-            .toList() ??
-        [];
+    final usableImages = _usableImages(images);
     Widget imageWidget;
-    if (mediaType == MediaType.playlist && validUrls.length >= 2) {
-      imageWidget = _buildMosaic(context, _getMosaicUrls(validUrls));
+    if (mediaType == MediaType.playlist && usableImages.length >= 2) {
+      imageWidget = _buildMosaic(
+        context,
+        _mosaicUrls(usableImages.map((image) => image.url).toList()),
+      );
+    } else if (usableImages.isEmpty) {
+      imageWidget = CoverFallback(
+        mediaType: mediaType,
+        width: width,
+        height: height,
+      );
     } else {
-      final bestUrl = _getBestImageUrl(context, images);
-      if (bestUrl != null) {
-        imageWidget = CachedNetworkImage(
-          imageUrl: bestUrl,
-          width: width,
-          height: height,
-          fit: fit,
-          fadeInDuration: const Duration(milliseconds: 180),
-          placeholder: (context, url) => _buildLoadingPlaceholder(context),
-          errorWidget: (context, url, error) =>
-              CoverFallback(mediaType: mediaType, width: width, height: height),
-        );
-      } else {
-        imageWidget = CoverFallback(
-          mediaType: mediaType,
-          width: width,
-          height: height,
-        );
-      }
+      final displayImage = _imageForDisplaySize(context, usableImages);
+      final previewUrl = _cachedPreviewUrl(usableImages, displayImage);
+      imageWidget = CachedNetworkImage(
+        imageUrl: displayImage.url,
+        width: width,
+        height: height,
+        fit: fit,
+        fadeInDuration: _fadeDuration,
+        fadeOutDuration: _fadeDuration,
+        placeholder: (_, _) => previewUrl == null
+            ? _buildLoadingPlaceholder(context)
+            : _buildPreviewImage(context, previewUrl),
+        errorWidget: (_, _, _) => previewUrl == null
+            ? CoverFallback(mediaType: mediaType, width: width, height: height)
+            : _buildPreviewImage(context, previewUrl),
+      );
     }
     if (borderRadius != null) {
       return ClipRRect(borderRadius: borderRadius!, child: imageWidget);
     }
     return imageWidget;
+  }
+
+  Widget _buildPreviewImage(BuildContext context, String url) {
+    return CachedNetworkImage(
+      imageUrl: url,
+      width: width,
+      height: height,
+      fit: fit,
+      fadeInDuration: Duration.zero,
+      fadeOutDuration: Duration.zero,
+      placeholder: (_, _) => _buildLoadingPlaceholder(context),
+      errorWidget: (_, _, _) =>
+          CoverFallback(mediaType: mediaType, width: width, height: height),
+    );
   }
 
   Widget _buildMosaic(BuildContext context, List<String> urls) {
@@ -133,7 +176,7 @@ class MediaCoverImage extends StatelessWidget {
       width: double.infinity,
       height: double.infinity,
       fit: BoxFit.cover,
-      fadeInDuration: const Duration(milliseconds: 180),
+      fadeInDuration: _fadeDuration,
       placeholder: (_, _) => _buildLoadingPlaceholder(context),
       errorWidget: (_, _, _) =>
           Container(color: context.colorScheme.surfaceContainerHighest),
