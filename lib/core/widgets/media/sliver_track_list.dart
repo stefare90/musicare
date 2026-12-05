@@ -5,14 +5,15 @@ import 'package:music_are/core/models/media_type.dart';
 import 'package:music_are/core/theme/theme_extension.dart';
 import 'package:music_are/core/widgets/error_tile.dart';
 import 'package:music_are/core/widgets/media/track_list_tile.dart';
+import 'package:music_are/core/widgets/media/track_list_header.dart';
 import 'package:music_are/core/widgets/skeletons/skeleton_track_list.dart';
-import 'package:music_are/core/widgets/skeletons/sliver_skeleton_track_list.dart';
 
 class SliverTrackList extends StatelessWidget {
   final String? title;
+  final VoidCallback? onPlayAll;
+  final VoidCallback? onShuffle;
   final List<Track> tracks;
   final MediaType listType;
-  final bool isLoading;
   final Object? error;
   final Object? loadMoreError;
   final VoidCallback? onRetry;
@@ -27,9 +28,10 @@ class SliverTrackList extends StatelessWidget {
   const SliverTrackList({
     super.key,
     this.title,
+    this.onPlayAll,
+    this.onShuffle,
     this.tracks = const [],
     required this.listType,
-    this.isLoading = false,
     this.error,
     this.loadMoreError,
     this.onRetry,
@@ -55,12 +57,6 @@ class SliverTrackList extends StatelessWidget {
           error: error!,
           onRetry: onRetry,
         ),
-      );
-    }
-    if (isLoading) {
-      return SliverSkeletonTrackList(
-        showTitle: title != null && title!.isNotEmpty,
-        count: 5,
       );
     }
     if (tracks.isEmpty) {
@@ -113,16 +109,15 @@ class SliverTrackList extends StatelessWidget {
         );
       }, childCount: tracks.length + (hasMore ? 1 : 0)),
     );
-    if (title != null && title!.isNotEmpty) {
+    final hasTitle = title != null && title!.isNotEmpty;
+    if (hasTitle || onPlayAll != null || onShuffle != null) {
       return SliverMainAxisGroup(
         slivers: [
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16.0,
-                vertical: 8.0,
-              ),
-              child: Text(title!, style: context.textTheme.titleLarge),
+            child: TrackListHeader(
+              title: title,
+              onPlayAll: onPlayAll,
+              onShuffle: onShuffle,
             ),
           ),
           sliverlist,

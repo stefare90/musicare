@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../helpers/metadata_plugin_test_helpers.dart';
@@ -10,6 +12,9 @@ import 'package:music_are/features/plugin/metadata/data/repositories/media_repos
 import 'package:music_are/core/l10n/app_localizations.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/details/album/presentation/pages/album_page.dart';
+import 'package:music_are/core/widgets/skeletons/shimmer_box.dart';
+import 'package:music_are/core/widgets/skeletons/skeleton_track_list_header.dart';
+import 'package:music_are/features/player/data/models/pending_source.dart';
 import 'package:music_are/features/player/presentation/cubit/player_cubit.dart';
 import 'package:music_are/features/player/presentation/cubit/player_state.dart';
 import 'package:music_are/features/plugin/metadata/presentation/cubit/user_cubit.dart';
@@ -66,6 +71,13 @@ void main() {
 
     when(() => mockPlayerCubit.state).thenReturn(const PlayerState());
     when(() => mockPlayerCubit.stream).thenAnswer((_) => const Stream.empty());
+    when(
+      () => mockPlayerCubit.playQueue(
+        any(),
+        index: any(named: 'index'),
+        pending: any(named: 'pending'),
+      ),
+    ).thenAnswer((_) async {});
 
     sl.registerLazySingleton<MetadataPluginEngine>(() => mockEngine);
     sl.registerLazySingleton<NoticeBus>(() => NoticeBus());
@@ -177,6 +189,103 @@ void main() {
 
       expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
       expect(find.byIcon(Icons.favorite_border_rounded), findsNothing);
+    });
+
+    testWidgets('play all starts the album with the pending source', (
+      tester,
+    ) async {
+      registerFallbackValue(<Track>[]);
+      stubAlbumSections();
+
+      await tester.pumpWidget(buildTestableWidget());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+      await tester.pump();
+
+      final captured = verify(
+        () => mockPlayerCubit.playQueue(
+          captureAny(),
+          index: 0,
+          pending: captureAny(named: 'pending'),
+        ),
+      ).captured;
+
+      expect(captured[0], [testTrack]);
+      expect(captured[1], isA<PendingSource>());
+      expect((captured[1] as PendingSource).nextOffset, 1);
+    });
+
+    testWidgets('shuffle starts at once with the loaded tracks and pending', (
+      tester,
+    ) async {
+      registerFallbackValue(<Track>[]);
+      when(() => mockAlbum.getAlbum('al1')).thenAnswer((_) async => testAlbum);
+      when(() => mockAlbum.tracks('al1', offset: 0, limit: 20)).thenAnswer(
+        (_) async => PaginatedResult(
+          items: [testTrack],
+          total: 2,
+          offset: 0,
+          limit: 20,
+        ),
+      );
+
+      await tester.pumpWidget(buildTestableWidget());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.shuffle_rounded));
+      await tester.pumpAndSettle();
+
+      final captured = verify(
+        () => mockPlayerCubit.playQueue(
+          captureAny(),
+          index: 0,
+          pending: captureAny(named: 'pending'),
+        ),
+      ).captured;
+
+      expect(captured[0], [testTrack]);
+      expect(captured[1], isA<PendingSource>());
+      expect((captured[1] as PendingSource).nextOffset, 1);
+      verify(() => mockPlayerCubit.toggleShuffle()).called(1);
+    });
+
+    testWidgets('shows the collection actions in the loading skeleton', (
+      tester,
+    ) async {
+      final tracks = Completer<PaginatedResult<Track>>();
+      when(() => mockAlbum.getAlbum('al1')).thenAnswer((_) async => testAlbum);
+      when(
+        () => mockAlbum.tracks('al1', offset: 0, limit: 20),
+      ).thenAnswer((_) => tracks.future);
+
+      await tester.pumpWidget(buildTestableWidget());
+      await tester.pump();
+
+      expect(find.byType(SkeletonTrackListHeader), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(SkeletonTrackListHeader),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is ShimmerBox && widget.width == 44.0,
+          ),
+        ),
+        findsNWidgets(2),
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is ShimmerBox &&
+              widget.width == 16.0 &&
+              widget.height == 14.0,
+        ),
+        findsWidgets,
+      );
+
+      tracks.complete(
+        PaginatedResult(items: [testTrack], total: 17, offset: 0, limit: 20),
+      );
+      await tester.pump();
     });
   });
 }

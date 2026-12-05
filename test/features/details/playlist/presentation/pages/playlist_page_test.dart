@@ -13,6 +13,7 @@ import 'package:music_are/features/plugin/metadata/data/repositories/playlist_re
 import 'package:music_are/core/l10n/app_localizations.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/features/details/playlist/presentation/pages/playlist_page.dart';
+import 'package:music_are/features/player/data/models/pending_source.dart';
 import 'package:music_are/features/details/playlist/presentation/widgets/playlist_visibility_badge.dart';
 import 'package:music_are/features/player/presentation/cubit/player_cubit.dart';
 import 'package:music_are/features/player/presentation/cubit/player_state.dart';
@@ -81,6 +82,13 @@ void main() {
 
     when(() => mockPlayerCubit.state).thenReturn(const PlayerState());
     when(() => mockPlayerCubit.stream).thenAnswer((_) => const Stream.empty());
+    when(
+      () => mockPlayerCubit.playQueue(
+        any(),
+        index: any(named: 'index'),
+        pending: any(named: 'pending'),
+      ),
+    ).thenAnswer((_) async {});
 
     sl.registerLazySingleton<MetadataPluginEngine>(() => mockEngine);
     sl.registerLazySingleton<NoticeBus>(() => NoticeBus());
@@ -710,6 +718,71 @@ void main() {
 
       expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
       expect(find.byIcon(Icons.favorite_border_rounded), findsNothing);
+    });
+
+    testWidgets('play all starts the playlist with the pending source', (
+      tester,
+    ) async {
+      registerFallbackValue(<Track>[]);
+      when(() => mockPlaylist.tracks('pl1', offset: 0, limit: 20)).thenAnswer(
+        (_) async => PaginatedResult(
+          items: [testTrack],
+          total: 2,
+          offset: 0,
+          limit: 20,
+        ),
+      );
+
+      await tester.pumpWidget(buildTestableWidget());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+      await tester.pump();
+
+      final captured = verify(
+        () => mockPlayerCubit.playQueue(
+          captureAny(),
+          index: 0,
+          pending: captureAny(named: 'pending'),
+        ),
+      ).captured;
+
+      expect(captured[0], [testTrack]);
+      expect(captured[1], isA<PendingSource>());
+      expect((captured[1] as PendingSource).nextOffset, 1);
+    });
+
+    testWidgets('shuffle starts at once with the loaded tracks and pending', (
+      tester,
+    ) async {
+      registerFallbackValue(<Track>[]);
+      when(() => mockPlaylist.tracks('pl1', offset: 0, limit: 20)).thenAnswer(
+        (_) async => PaginatedResult(
+          items: [testTrack],
+          total: 2,
+          offset: 0,
+          limit: 20,
+        ),
+      );
+
+      await tester.pumpWidget(buildTestableWidget());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.shuffle_rounded));
+      await tester.pumpAndSettle();
+
+      final captured = verify(
+        () => mockPlayerCubit.playQueue(
+          captureAny(),
+          index: 0,
+          pending: captureAny(named: 'pending'),
+        ),
+      ).captured;
+
+      expect(captured[0], [testTrack]);
+      expect(captured[1], isA<PendingSource>());
+      expect((captured[1] as PendingSource).nextOffset, 1);
+      verify(() => mockPlayerCubit.toggleShuffle()).called(1);
     });
   });
 }

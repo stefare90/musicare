@@ -113,6 +113,20 @@ class _ArtistViewState extends State<_ArtistView> {
               child: TrackMatrix(
                 title: context.l10n.popularTracks,
                 tracks: state.topTracks.data.items,
+                onPlayAll: () => CollectionActions.playAll(
+                  context,
+                  tracks: state.topTracks.data.items,
+                  pending: context
+                      .read<ArtistCubit>()
+                      .pendingTopTracksSource(),
+                ),
+                onShuffle: () => CollectionActions.playShuffled(
+                  context,
+                  tracks: state.topTracks.data.items,
+                  pending: context
+                      .read<ArtistCubit>()
+                      .pendingTopTracksSource(),
+                ),
                 activeTrackId: context.select<PlayerCubit, String?>(
                   (c) => c.state.currentTrack?.id,
                 ),

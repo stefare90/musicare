@@ -6,6 +6,7 @@ import 'package:music_are/core/widgets/media/media_card.dart';
 import 'package:music_are/core/widgets/media/media_card_error.dart';
 import 'package:music_are/core/widgets/media/media_card_metrics.dart';
 import 'package:music_are/core/widgets/media/section_row.dart';
+import 'package:music_are/core/widgets/skeletons/skeleton_section_row.dart';
 
 import '../../helpers/error_presentation_test_helpers.dart';
 
@@ -71,6 +72,38 @@ void main() {
       expect(
         rowRect.bottom - cardRect.bottom,
         greaterThanOrEqualTo(MediaCardMetrics.cardShadowInset),
+      );
+    });
+
+    testWidgets('loading skeleton mirrors the description line', (tester) async {
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: const SectionRow(
+            title: 'Rock Classics',
+            description: 'Best of Rock',
+            isLoading: true,
+          ),
+        ),
+      );
+
+      expect(
+        tester
+            .widget<SkeletonSectionRow>(find.byType(SkeletonSectionRow))
+            .showDescription,
+        isTrue,
+      );
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: const SectionRow(title: 'Rock Classics', isLoading: true),
+        ),
+      );
+
+      expect(
+        tester
+            .widget<SkeletonSectionRow>(find.byType(SkeletonSectionRow))
+            .showDescription,
+        isFalse,
       );
     });
 

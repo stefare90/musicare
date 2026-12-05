@@ -41,7 +41,10 @@ class SectionRow extends StatelessWidget {
       return ErrorTile(title: title, error: error!, onRetry: onRetry ?? () {});
     }
     if (isLoading && items.isEmpty) {
-      return const SkeletonSectionRow(showTitle: true);
+      return SkeletonSectionRow(
+        showTitle: true,
+        showDescription: description != null && description!.isNotEmpty,
+      );
     }
     if (items.isEmpty) return const SizedBox.shrink();
 

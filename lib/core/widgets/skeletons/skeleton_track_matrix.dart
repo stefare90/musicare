@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:music_are/core/widgets/skeletons/shimmer_box.dart';
+import 'package:music_are/core/widgets/skeletons/skeleton_track_list_header.dart';
 import 'package:music_are/core/widgets/skeletons/skeleton_track_matrix_column.dart';
 
 class SkeletonTrackMatrix extends StatelessWidget {
   final bool showTitle;
+  final bool showActions;
   final int rowsCount;
   final int columnCount;
   final double totalHeight;
@@ -12,6 +13,7 @@ class SkeletonTrackMatrix extends StatelessWidget {
   const SkeletonTrackMatrix({
     super.key,
     this.showTitle = true,
+    this.showActions = false,
     this.columnCount = 2,
     required this.rowsCount,
     required this.totalHeight,
@@ -23,10 +25,10 @@ class SkeletonTrackMatrix extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (showTitle)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: ShimmerBox(width: 160, height: 22),
+        if (showTitle || showActions)
+          SkeletonTrackListHeader(
+            showTitle: showTitle,
+            showActions: showActions,
           ),
         SizedBox(
           height: totalHeight,

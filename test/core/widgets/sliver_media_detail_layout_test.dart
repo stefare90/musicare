@@ -115,21 +115,6 @@ void main() {
       expect(retryTapped, isTrue);
     });
 
-    testWidgets('renders skeleton loading list when isLoading is true', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        buildTestableWidget(
-          child: SliverMediaScaffold(
-            metadata: MediaItemMetadata.from(testAlbum),
-            isLoading: true,
-          ),
-        ),
-      );
-
-      expect(find.byType(CustomScrollView), findsOneWidget);
-    });
-
     testWidgets('keyboard does not shrink the body (no dead band)', (
       tester,
     ) async {

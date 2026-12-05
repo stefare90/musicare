@@ -90,6 +90,37 @@ void main() {
       expect(skeletonCard.height, realSize.height);
     });
 
+    testWidgets('SkeletonSectionRow reserves the description and shadow inset', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(body: SkeletonSectionRow(showDescription: true)),
+        ),
+      );
+
+      final context = tester.element(find.byType(SkeletonSectionRow));
+      final description = tester.widget<ShimmerBox>(
+        find.byWidgetPredicate(
+          (widget) => widget is ShimmerBox && widget.width == 160.0,
+        ),
+      );
+      final rowSize = tester.getSize(find.byType(ListView));
+
+      expect(
+        description.height,
+        closeTo(MediaCardMetrics.sectionDescriptionHeight(context), 0.01),
+      );
+      expect(
+        rowSize.height,
+        closeTo(
+          MediaCardMetrics.rowHeight(context) +
+              MediaCardMetrics.cardShadowInset,
+          0.01,
+        ),
+      );
+    });
+
     testWidgets('SkeletonMediaGrid cell matches MediaCardMetrics cell', (
       tester,
     ) async {

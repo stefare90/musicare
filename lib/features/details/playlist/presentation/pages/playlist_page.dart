@@ -14,6 +14,7 @@ import 'package:music_are/core/widgets/dialogs.dart';
 import 'package:music_are/core/widgets/error_card.dart';
 import 'package:music_are/core/widgets/media/sliver_media_scaffold.dart';
 import 'package:music_are/core/widgets/media/sliver_track_list.dart';
+import 'package:music_are/core/widgets/skeletons/sliver_skeleton_track_list.dart';
 import 'package:music_are/features/details/playlist/presentation/cubit/playlist_cubit.dart';
 import 'package:music_are/features/details/playlist/presentation/cubit/playlist_state.dart';
 import 'package:music_are/features/details/playlist/presentation/widgets/playlist_visibility_badge.dart';
@@ -133,6 +134,16 @@ class _PlaylistViewState extends State<_PlaylistView> {
                 tracks: state.tracks.items,
                 listType: MediaType.playlist,
                 hasMore: state.hasMoreTracks,
+                onPlayAll: () => CollectionActions.playAll(
+                  context,
+                  tracks: state.tracks.items,
+                  pending: context.read<PlaylistCubit>().pendingSource(),
+                ),
+                onShuffle: () => CollectionActions.playShuffled(
+                  context,
+                  tracks: state.tracks.items,
+                  pending: context.read<PlaylistCubit>().pendingSource(),
+                ),
                 loadMoreError: state is PlaylistLoadMoreErrorState
                     ? state.error
                     : null,
@@ -175,7 +186,7 @@ class _PlaylistViewState extends State<_PlaylistView> {
             loadingPlaylist?.isOwnedBy(currentUserId) ?? false;
         return SliverMediaScaffold(
           metadata: state.metadata,
-          isLoading: true,
+          slivers: const [SliverSkeletonTrackList(count: 6, showActions: true)],
           headerBadge: showsVisibility
               ? PlaylistVisibilityBadge(isPublic: loadingPlaylist!.isPublic)
               : null,

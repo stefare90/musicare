@@ -165,6 +165,8 @@
   "ok": "OK",
   "error": "Error",
   "popularTracks": "Popular Tracks",
+  "playAll": "Play all",
+  "shuffle": "Shuffle",
   "discography": "Discography",
   "fansAlsoLike": "Fans Also Like",
   "viewLog": "View Log",

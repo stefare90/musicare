@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:music_are/core/widgets/skeletons/shimmer_box.dart';
+import 'package:music_are/core/widgets/skeletons/skeleton_track_list_header.dart';
 
 class SkeletonTrackList extends StatelessWidget {
   final bool showTitle;
+  final bool showActions;
+  final bool showIndex;
   final int count;
   final bool showDuration;
   final bool showOptions;
@@ -10,6 +13,8 @@ class SkeletonTrackList extends StatelessWidget {
   const SkeletonTrackList({
     super.key,
     this.showTitle = false,
+    this.showActions = false,
+    this.showIndex = false,
     this.count = 5,
     this.showDuration = true,
     this.showOptions = true,
@@ -21,13 +26,10 @@ class SkeletonTrackList extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (showTitle)
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: ShimmerBox(width: 200.0, height: 20.0),
-            ),
+        if (showTitle || showActions)
+          SkeletonTrackListHeader(
+            showTitle: showTitle,
+            showActions: showActions,
           ),
         ...List.generate(
           count,
@@ -36,11 +38,19 @@ class SkeletonTrackList extends StatelessWidget {
               horizontal: 16.0,
               vertical: 2.0,
             ),
-            leading: ShimmerBox(
-              width: 44.0,
-              height: 44.0,
-              borderRadius: BorderRadius.all(Radius.circular(8.0)),
-            ),
+            leading: showIndex
+                ? const SizedBox(
+                    width: 32.0,
+                    height: 40.0,
+                    child: Center(
+                      child: ShimmerBox(width: 16.0, height: 14.0),
+                    ),
+                  )
+                : const ShimmerBox(
+                    width: 44.0,
+                    height: 44.0,
+                    borderRadius: BorderRadius.all(Radius.circular(8.0)),
+                  ),
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,

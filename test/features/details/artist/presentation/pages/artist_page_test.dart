@@ -12,6 +12,7 @@ import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/widgets/error_tile.dart';
 import 'package:music_are/core/widgets/media/track_matrix.dart';
 import 'package:music_are/features/details/artist/presentation/pages/artist_page.dart';
+import 'package:music_are/features/player/data/models/pending_source.dart';
 import 'package:music_are/features/player/presentation/cubit/player_cubit.dart';
 import 'package:music_are/features/player/presentation/cubit/player_state.dart';
 import 'package:music_are/features/plugin/metadata/presentation/cubit/user_cubit.dart';
@@ -77,6 +78,13 @@ void main() {
 
     when(() => mockPlayerCubit.state).thenReturn(const PlayerState());
     when(() => mockPlayerCubit.stream).thenAnswer((_) => const Stream.empty());
+    when(
+      () => mockPlayerCubit.playQueue(
+        any(),
+        index: any(named: 'index'),
+        pending: any(named: 'pending'),
+      ),
+    ).thenAnswer((_) async {});
 
     sl.registerLazySingleton<MetadataPluginEngine>(() => mockEngine);
     sl.registerLazySingleton<NoticeBus>(() => NoticeBus());
@@ -430,6 +438,105 @@ void main() {
       expect(find.byType(ErrorTile), findsOneWidget);
       expect(find.text('Popular Tracks'), findsOneWidget);
       expect(find.text('Discography'), findsOneWidget);
+    });
+
+    testWidgets('play all starts the top tracks with the pending source', (
+      tester,
+    ) async {
+      registerFallbackValue(<Track>[]);
+      tester.view.physicalSize = const Size(1200, 2000);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.reset);
+
+      when(
+        () => mockArtist.getArtist('a1'),
+      ).thenAnswer((_) async => testArtist);
+      when(() => mockArtist.topTracks('a1', offset: 0, limit: 6)).thenAnswer(
+        (_) async => PaginatedResult(
+          items: [testTrack],
+          total: 2,
+          offset: 0,
+          limit: 6,
+        ),
+      );
+      when(() => mockArtist.albums('a1', offset: 0, limit: 6)).thenAnswer(
+        (_) async =>
+            PaginatedResult(items: const [], total: 0, offset: 0, limit: 6),
+      );
+      when(() => mockArtist.related('a1', offset: 0, limit: 6)).thenAnswer(
+        (_) async =>
+            PaginatedResult(items: const [], total: 0, offset: 0, limit: 6),
+      );
+
+      await tester.pumpWidget(buildTestableWidget());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+      await tester.pump();
+
+      final captured = verify(
+        () => mockPlayerCubit.playQueue(
+          captureAny(),
+          index: 0,
+          pending: captureAny(named: 'pending'),
+        ),
+      ).captured;
+
+      expect(captured[0], [testTrack]);
+      expect(captured[1], isA<PendingSource>());
+      expect((captured[1] as PendingSource).nextOffset, 1);
+    });
+
+    testWidgets('shuffle starts at once with the loaded tracks and pending', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1200, 2000);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(tester.view.reset);
+
+      registerFallbackValue(<Track>[]);
+      when(
+        () => mockArtist.getArtist('a1'),
+      ).thenAnswer((_) async => testArtist);
+      when(() => mockArtist.topTracks('a1', offset: 0, limit: 6)).thenAnswer(
+        (_) async => PaginatedResult(
+          items: [testTrack],
+          total: 2,
+          offset: 0,
+          limit: 6,
+        ),
+      );
+      when(() => mockArtist.albums('a1', offset: 0, limit: 6)).thenAnswer(
+        (_) async =>
+            PaginatedResult(items: const [], total: 0, offset: 0, limit: 6),
+      );
+      when(() => mockArtist.related('a1', offset: 0, limit: 6)).thenAnswer(
+        (_) async =>
+            PaginatedResult(items: const [], total: 0, offset: 0, limit: 6),
+      );
+
+      await tester.pumpWidget(buildTestableWidget());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.tap(find.byIcon(Icons.shuffle_rounded));
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final captured = verify(
+        () => mockPlayerCubit.playQueue(
+          captureAny(),
+          index: 0,
+          pending: captureAny(named: 'pending'),
+        ),
+      ).captured;
+
+      expect(captured[0], [testTrack]);
+      expect(captured[1], isA<PendingSource>());
+      expect((captured[1] as PendingSource).nextOffset, 1);
+      verify(() => mockPlayerCubit.toggleShuffle()).called(1);
     });
   });
 }

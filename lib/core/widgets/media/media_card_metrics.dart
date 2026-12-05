@@ -63,6 +63,12 @@ abstract final class MediaCardMetrics {
     return _lineHeight(theme.titleLarge ?? const TextStyle(), scaler);
   }
 
+  static double sectionDescriptionHeight(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    final scaler = MediaQuery.textScalerOf(context);
+    return _lineHeight(theme.bodyMedium ?? const TextStyle(), scaler);
+  }
+
   static int gridColumns(double maxWidth) {
     final usable = maxWidth - edgeInset * 2;
     if (usable <= 0) return 1;

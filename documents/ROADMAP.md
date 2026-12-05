@@ -24,6 +24,7 @@ Legend: ✅ implemented · ⬜ to do (feature, fix or idea)
 ✅ Album, artist and playlist pages with cover header, track list, discography, "Fans Also Like" and pagination.
 ✅ Contextual queue playback from any track list and save toggle in the header.
 ✅ Queue a whole album, playlist or artist top tracks with Play Next / Add to Queue from the header options.
+✅ Play all and shuffle from the track list header on album, playlist and artist pages (the queue shuffle state stays in the player and can be turned off there).
 ✅ Share album, artist, playlist and track as text + link through the system share sheet.
 ✅ Initial "saved" state read from the provider on detail pages, so the toggle reflects the real library.
 ✅ Remove tracks from a playlist you own by swiping the row, behind a confirmation dialog.

@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:musicare_host_sdk/metadata.dart';
-import 'package:music_are/core/theme/theme_extension.dart';
 import 'package:music_are/core/widgets/error_tile.dart';
 import 'package:music_are/core/widgets/media/media_card_error.dart';
+import 'package:music_are/core/widgets/media/track_list_header.dart';
 import 'package:music_are/core/widgets/media/track_list_tile.dart';
 import 'package:music_are/core/widgets/skeletons/skeleton_track_matrix.dart';
 import 'package:music_are/core/widgets/skeletons/skeleton_track_matrix_column.dart';
 
 class TrackMatrix extends StatelessWidget {
   final String title;
-  final String? description;
   final List<Track> tracks;
   final double matrixHeight;
   final int rowsCount;
@@ -23,11 +22,12 @@ class TrackMatrix extends StatelessWidget {
   final String? activeTrackId;
   final void Function(Track track)? onTrackTap;
   final void Function(Track track)? onTrackOptionsTap;
+  final VoidCallback? onPlayAll;
+  final VoidCallback? onShuffle;
 
   const TrackMatrix({
     super.key,
     required this.title,
-    this.description,
     this.tracks = const [],
     this.matrixHeight = 200.0,
     this.rowsCount = 3,
@@ -41,6 +41,8 @@ class TrackMatrix extends StatelessWidget {
     this.activeTrackId,
     this.onTrackTap,
     this.onTrackOptionsTap,
+    this.onPlayAll,
+    this.onShuffle,
   });
 
   List<List<Track>> _chunkTracks(List<Track> list, int size) {
@@ -65,6 +67,7 @@ class TrackMatrix extends StatelessWidget {
         rowsCount: rowsCount,
         totalHeight: matrixHeight,
         columnWidth: columnWidth,
+        showActions: onPlayAll != null || onShuffle != null,
       );
     }
     if (tracks.isEmpty) return const SizedBox.shrink();
@@ -74,18 +77,10 @@ class TrackMatrix extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: context.textTheme.titleLarge),
-              if (description != null && description!.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Text(description!, style: context.textTheme.bodyMedium),
-              ],
-            ],
-          ),
+        TrackListHeader(
+          title: title,
+          onPlayAll: onPlayAll,
+          onShuffle: onShuffle,
         ),
         SizedBox(
           height: matrixHeight,

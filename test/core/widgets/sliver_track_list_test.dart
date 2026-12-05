@@ -212,5 +212,163 @@ void main() {
 
       expect(find.text('Come Together'), findsOneWidget);
     });
+
+    testWidgets('renders the title and the collection actions together', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: SliverTrackList(
+            title: 'Popular Tracks',
+            tracks: [testTrack1],
+            listType: MediaType.artist,
+            onPlayAll: () {},
+            onShuffle: () {},
+          ),
+        ),
+      );
+
+      expect(find.text('Popular Tracks'), findsOneWidget);
+      expect(find.byTooltip('Play all'), findsOneWidget);
+      expect(find.byTooltip('Shuffle'), findsOneWidget);
+    });
+
+    testWidgets('centers the actions when there is no title', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: SliverTrackList(
+            tracks: [testTrack1],
+            listType: MediaType.album,
+            onPlayAll: () {},
+            onShuffle: () {},
+          ),
+        ),
+      );
+
+      final width = tester.getSize(find.byType(CustomScrollView)).width;
+      final playRect = tester.getRect(find.byIcon(Icons.play_arrow_rounded));
+      final shuffleRect = tester.getRect(find.byIcon(Icons.shuffle_rounded));
+      final groupCenter = (playRect.left + shuffleRect.right) / 2;
+
+      expect(groupCenter, closeTo(width / 2, 1.0));
+    });
+
+    testWidgets('keeps the actions at the right next to the title', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: SliverTrackList(
+            title: 'Popular Tracks',
+            tracks: [testTrack1],
+            listType: MediaType.artist,
+            onPlayAll: () {},
+            onShuffle: () {},
+          ),
+        ),
+      );
+
+      final width = tester.getSize(find.byType(CustomScrollView)).width;
+      final titleLeft = tester.getTopLeft(find.text('Popular Tracks')).dx;
+      final shuffleRight = tester.getTopRight(
+        find.byIcon(Icons.shuffle_rounded),
+      ).dx;
+
+      expect(titleLeft, lessThan(width / 2));
+      expect(shuffleRight, greaterThan(width * 0.75));
+    });
+
+    testWidgets('uses the accent for the collection actions', (tester) async {
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: SliverTrackList(
+            tracks: [testTrack1],
+            listType: MediaType.album,
+            onPlayAll: () {},
+            onShuffle: () {},
+          ),
+        ),
+      );
+
+      final scheme = Theme.of(
+        tester.element(find.byType(SliverTrackList)),
+      ).colorScheme;
+      final play = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.play_arrow_rounded),
+          matching: find.byType(IconButton),
+        ),
+      );
+      final shuffle = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byIcon(Icons.shuffle_rounded),
+          matching: find.byType(IconButton),
+        ),
+      );
+
+      expect(
+        play.style!.backgroundColor!.resolve(const <WidgetState>{}),
+        scheme.primary,
+      );
+      expect(
+        play.style!.foregroundColor!.resolve(const <WidgetState>{}),
+        scheme.onPrimary,
+      );
+      expect(
+        shuffle.style!.backgroundColor!.resolve(const <WidgetState>{}),
+        scheme.primary.withValues(alpha: 0.16),
+      );
+      expect(
+        shuffle.style!.foregroundColor!.resolve(const <WidgetState>{}),
+        scheme.primary,
+      );
+    });
+
+    testWidgets('renders no header when the track list is empty', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: SliverTrackList(
+            title: 'Popular Tracks',
+            tracks: const [],
+            listType: MediaType.album,
+            onPlayAll: () {},
+            onShuffle: () {},
+          ),
+        ),
+      );
+
+      expect(find.text('Popular Tracks'), findsNothing);
+      expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
+      expect(find.byIcon(Icons.shuffle_rounded), findsNothing);
+    });
+
+    testWidgets('invokes play all and shuffle', (tester) async {
+      var playAllCalls = 0;
+      var shuffleCalls = 0;
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: SliverTrackList(
+            tracks: [testTrack1],
+            listType: MediaType.album,
+            onPlayAll: () => playAllCalls++,
+            onShuffle: () => shuffleCalls++,
+          ),
+        ),
+      );
+
+      await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+      await tester.pumpAndSettle();
+      expect(playAllCalls, 1);
+      expect(shuffleCalls, 0);
+
+      await tester.tap(find.byIcon(Icons.shuffle_rounded));
+      await tester.pumpAndSettle();
+      expect(shuffleCalls, 1);
+    });
   });
 }

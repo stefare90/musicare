@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:music_are/core/models/media_item_metadata.dart';
 import 'package:music_are/core/widgets/media/sliver_media_app_bar.dart';
 import 'package:music_are/core/widgets/media/sliver_media_header.dart';
-import 'package:music_are/core/widgets/skeletons/sliver_skeleton_track_list.dart';
 
 class SliverMediaScaffold extends StatefulWidget {
   final MediaItemMetadata? metadata;
   final bool isSaved;
-  final bool isLoading;
 
   /// Shown when there is nothing to display; the caller composes it, this
   /// scaffold only places it.
@@ -23,7 +21,6 @@ class SliverMediaScaffold extends StatefulWidget {
     super.key,
     required this.metadata,
     this.isSaved = false,
-    this.isLoading = false,
     this.statusCard,
     this.onSaveTap,
     this.onOptionsTap,
@@ -103,8 +100,6 @@ class _SliverMediaScaffoldState extends State<SliverMediaScaffold> {
                 hasScrollBody: false,
                 child: Center(child: widget.statusCard),
               )
-            else if (widget.isLoading)
-              const SliverSkeletonTrackList(count: 6)
             else
               ...widget.slivers,
           ],

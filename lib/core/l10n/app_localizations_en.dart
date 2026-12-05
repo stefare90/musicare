@@ -432,6 +432,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get popularTracks => 'Popular Tracks';
 
   @override
+  String get playAll => 'Play all';
+
+  @override
+  String get shuffle => 'Shuffle';
+
+  @override
   String get discography => 'Discography';
 
   @override

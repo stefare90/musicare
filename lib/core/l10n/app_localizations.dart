@@ -850,6 +850,18 @@ abstract class AppLocalizations {
   /// **'Popular Tracks'**
   String get popularTracks;
 
+  /// No description provided for @playAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Play all'**
+  String get playAll;
+
+  /// No description provided for @shuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get shuffle;
+
   /// No description provided for @discography.
   ///
   /// In en, this message translates to:

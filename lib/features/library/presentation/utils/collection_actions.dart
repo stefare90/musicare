@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:musicare_host_sdk/metadata.dart';
@@ -5,10 +8,34 @@ import 'package:music_are/core/di/injection.dart';
 import 'package:music_are/core/log/app_log.dart';
 import 'package:music_are/core/l10n/l10n_extension.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
+import 'package:music_are/features/player/data/models/pending_source.dart';
 import 'package:music_are/features/player/presentation/cubit/player_cubit.dart';
 import 'package:music_are/core/errors/exception_localizer.dart';
 
 abstract class CollectionActions {
+  static void playAll(
+    BuildContext context, {
+    required List<Track> tracks,
+    PendingSource? pending,
+  }) {
+    if (tracks.isEmpty) return;
+    unawaited(
+      context.read<PlayerCubit>().playQueue(tracks, index: 0, pending: pending),
+    );
+  }
+
+  static void playShuffled(
+    BuildContext context, {
+    required List<Track> tracks,
+    PendingSource? pending,
+  }) {
+    if (tracks.isEmpty) return;
+    final player = context.read<PlayerCubit>();
+    final startIndex = tracks.length == 1 ? 0 : Random().nextInt(tracks.length);
+    unawaited(player.playQueue(tracks, index: startIndex, pending: pending));
+    player.toggleShuffle();
+  }
+
   static Future<void> playAllNext(
     BuildContext context, {
     required Future<List<Track>?> Function() loadAll,

@@ -10,6 +10,7 @@ import 'package:music_are/core/widgets/bottom_sheets/bottom_sheets.dart';
 import 'package:music_are/core/widgets/error_card.dart';
 import 'package:music_are/core/widgets/media/sliver_media_scaffold.dart';
 import 'package:music_are/core/widgets/media/sliver_track_list.dart';
+import 'package:music_are/core/widgets/skeletons/sliver_skeleton_track_list.dart';
 import 'package:music_are/features/details/album/presentation/cubit/album_cubit.dart';
 import 'package:music_are/features/details/album/presentation/cubit/album_state.dart';
 import 'package:music_are/features/plugin/metadata/presentation/cubit/user_cubit.dart';
@@ -101,11 +102,22 @@ class _AlbumViewState extends State<_AlbumView> {
                   ? () => context.read<UserCubit>().toggleAlbum(state.album)
                   : null,
               onShare: () => ShareActions.shareAlbum(state.album),
-            ),            slivers: [
+            ),
+            slivers: [
               SliverTrackList(
                 tracks: state.tracks.items,
                 listType: MediaType.album,
                 hasMore: state.hasMoreTracks,
+                onPlayAll: () => CollectionActions.playAll(
+                  context,
+                  tracks: state.tracks.items,
+                  pending: context.read<AlbumCubit>().pendingSource(),
+                ),
+                onShuffle: () => CollectionActions.playShuffled(
+                  context,
+                  tracks: state.tracks.items,
+                  pending: context.read<AlbumCubit>().pendingSource(),
+                ),
                 loadMoreError: state is AlbumLoadMoreErrorState
                     ? state.error
                     : null,
@@ -127,7 +139,16 @@ class _AlbumViewState extends State<_AlbumView> {
             ],
           );
         }
-        return SliverMediaScaffold(metadata: state.metadata, isLoading: true);
+        return SliverMediaScaffold(
+          metadata: state.metadata,
+          slivers: const [
+            SliverSkeletonTrackList(
+              count: 6,
+              showActions: true,
+              showIndex: true,
+            ),
+          ],
+        );
       },
     );
   }
