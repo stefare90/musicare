@@ -73,6 +73,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Playback Queue'), findsOneWidget);
+      expect(find.byIcon(Icons.queue_music_rounded), findsOneWidget);
       expect(find.text('Queue is empty'), findsOneWidget);
     });
 

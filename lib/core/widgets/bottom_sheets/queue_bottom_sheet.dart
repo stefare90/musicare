@@ -43,6 +43,7 @@ class QueueBottomSheet extends StatelessWidget {
         return BaseModalBottomSheet(
           title: context.l10n.playbackQueue,
           subtitle: '(${tracks.length})',
+          icon: Icons.queue_music_rounded,
           initialChildSize: 0.65,
           minChildSize: 0.4,
           maxChildSize: 0.92,

@@ -84,7 +84,7 @@ Legend: ✅ implemented · ⬜ to do (feature, fix or idea)
 
 ## 🖼️ Cache & covers
 ✅ On-disk image cache and 2×2 playlist mosaic when at least two covers are available.
-⬜ Local cache for metadata responses and cover warm-up.
+✅ Cover warm-up evaluated as not needed: covers are requested when their cards build, and the horizontal lists already build their cache extent (`lib/core/widgets/media/media_cover_image.dart`).
 ⬜ 2×2 mosaic built from track covers when a playlist has no image.
 
 ## 📦 Distribution & release (`tool/`)
@@ -94,11 +94,7 @@ Legend: ✅ implemented · ⬜ to do (feature, fix or idea)
 ✅ In-app update check against the latest published release: one silent check per cold start, an update dialog above every route, progress and cancellation in Settings → Application → App version, SHA-256 and APK signature/version gates, and the system installer prompt (`lib/features/update/`).
 
 ## 🛠️ Backlog (fixes and ideas, not yet approved)
-⬜ Fix a cover occasionally missing on the first cold load.
-⬜ Speed up cover rendering and cache warm-up.
-⬜ Rate limiting of HTTP requests towards third-party APIs (SDK level).
-⬜ Better "Fans Also Like" fallback when artist data is sparse.
-⬜ Show artist and album name in the track options bottom sheet.
+✅ Rate limiting of HTTP requests towards third-party APIs: the metadata plugin sends at most one request per second per host and honours `Retry-After` with backoff, so nothing is enforced at SDK level.
 ⬜ Track favorites and a unified saved-content view.
 ✅ Real artist top tracks via ListenBrainz instead of work metadata.
 ✅ Bluetooth next/prev buttons.
