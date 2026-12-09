@@ -64,6 +64,9 @@ class StreamResolutionException extends PluginException {
   final String message;
 
   const StreamResolutionException(this.message);
+
+  @override
+  String toString() => 'StreamResolutionException($message)';
 }
 
 class MetadataRadioEmptyException extends PluginException {

@@ -351,6 +351,7 @@ void main() {
         expect(entry.area, AppLogArea.player);
         expect(entry.level, AppLogLevel.error);
         expect(entry.message, 'Track resolution failed (1)');
+        expect(entry.error, contains('No playable stream candidates'));
         expect(entry.stack, isNotNull);
       },
     );
