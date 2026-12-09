@@ -26,6 +26,10 @@ class LibraryCubit extends SafeCubit<LibraryState> {
   /// Sections with a reload in flight, to never fetch one twice.
   final Set<LibrarySection> _reloading = {};
 
+  /// Sections whose saved set changed while a reload was in flight: the
+  /// in-flight fetch returns pre-change data, so one more reload runs after it.
+  final Set<LibrarySection> _pendingReload = {};
+
   int _gridColumns = 2;
 
   LibraryCubit(
@@ -48,11 +52,11 @@ class LibraryCubit extends SafeCubit<LibraryState> {
     if (isClosed || !_session.isAuthenticated) return;
     switch (type) {
       case MediaItemType.album:
-        unawaited(_loadAlbums());
+        unawaited(_reload(LibrarySection.albums, queueIfBusy: true));
       case MediaItemType.artist:
-        unawaited(_loadArtists());
+        unawaited(_reload(LibrarySection.artists, queueIfBusy: true));
       case MediaItemType.playlist:
-        unawaited(_loadPlaylists());
+        unawaited(_reload(LibrarySection.playlists, queueIfBusy: true));
       case MediaItemType.track:
         break;
     }
@@ -66,11 +70,7 @@ class LibraryCubit extends SafeCubit<LibraryState> {
   Future<void> refresh(LibrarySection section) async {
     if (!_library.hasMetadata || !_session.isAuthenticated) return;
     await Future.wait([
-      switch (section) {
-        LibrarySection.playlists => _loadPlaylists(),
-        LibrarySection.albums => _loadAlbums(),
-        LibrarySection.artists => _loadArtists(),
-      },
+      _reload(section),
       _savedMedia.refresh(_mediaTypeOf(section), notify: false),
     ]);
   }
@@ -87,6 +87,8 @@ class LibraryCubit extends SafeCubit<LibraryState> {
   }
 
   Future<void> loadAll() async {
+    _pendingReload.clear();
+
     if (!_library.hasMetadata) {
       final error = PluginNotLoadedException();
       emit(
@@ -104,9 +106,9 @@ class LibraryCubit extends SafeCubit<LibraryState> {
       return;
     }
 
-    unawaited(_loadPlaylists());
-    unawaited(_loadAlbums());
-    unawaited(_loadArtists());
+    for (final section in LibrarySection.values) {
+      unawaited(_reload(section));
+    }
   }
 
   Future<void> loadMore(LibrarySection section) {
@@ -162,86 +164,82 @@ class LibraryCubit extends SafeCubit<LibraryState> {
     }
   }
 
-  Future<void> _loadPlaylists() async {
-    if (!_reloading.add(LibrarySection.playlists)) return;
-    emit(state.copyWith(playlists: SectionState.loading(state.playlists.data)));
+  Future<void> _reload(
+    LibrarySection section, {
+    bool queueIfBusy = false,
+  }) async {
+    if (!_reloading.add(section)) {
+      if (queueIfBusy) _pendingReload.add(section);
+      return;
+    }
+
+    emit(_loadingState(section));
     try {
-      final result = await _library.savedPlaylists(
-        offset: 0,
-        limit: _gridPageSize,
-      );
-      emit(state.copyWith(playlists: SectionState.success(result)));
+      switch (section) {
+        case LibrarySection.playlists:
+          final result = await _library.savedPlaylists(
+            offset: 0,
+            limit: _gridPageSize,
+          );
+          emit(state.copyWith(playlists: SectionState.success(result)));
+        case LibrarySection.albums:
+          final result = await _library.savedAlbums(
+            offset: 0,
+            limit: _gridPageSize,
+          );
+          emit(state.copyWith(albums: SectionState.success(result)));
+        case LibrarySection.artists:
+          final result = await _library.savedArtists(
+            offset: 0,
+            limit: _gridPageSize,
+          );
+          emit(state.copyWith(artists: SectionState.success(result)));
+      }
     } catch (error, stack) {
       AppLog.instance.error(
         AppLogArea.metadata,
-        'Library playlists failed',
+        'Library ${section.name} failed',
         error: error,
         stack: stack,
       );
-      emit(
-        state.copyWith(
+      emit(_errorState(section, error));
+      if (error.needsNotice) _notices.emit(Notice.error(error));
+    } finally {
+      _reloading.remove(section);
+      _drainPending(section);
+    }
+  }
+
+  void _drainPending(LibrarySection section) {
+    if (!_pendingReload.remove(section) || isClosed) return;
+    if (!_library.hasMetadata) return;
+    unawaited(_reload(section));
+  }
+
+  LibraryState _loadingState(LibrarySection section) => switch (section) {
+    LibrarySection.playlists => state.copyWith(
+      playlists: SectionState.loading(state.playlists.data),
+    ),
+    LibrarySection.albums => state.copyWith(
+      albums: SectionState.loading(state.albums.data),
+    ),
+    LibrarySection.artists => state.copyWith(
+      artists: SectionState.loading(state.artists.data),
+    ),
+  };
+
+  LibraryState _errorState(LibrarySection section, Object error) =>
+      switch (section) {
+        LibrarySection.playlists => state.copyWith(
           playlists: SectionState.error(error, state.playlists.data),
         ),
-      );
-      if (error.needsNotice) _notices.emit(Notice.error(error));
-    } finally {
-      _reloading.remove(LibrarySection.playlists);
-    }
-  }
-
-  Future<void> _loadAlbums() async {
-    if (!_reloading.add(LibrarySection.albums)) return;
-    emit(state.copyWith(albums: SectionState.loading(state.albums.data)));
-    try {
-      final result = await _library.savedAlbums(
-        offset: 0,
-        limit: _gridPageSize,
-      );
-      emit(state.copyWith(albums: SectionState.success(result)));
-    } catch (error, stack) {
-      AppLog.instance.error(
-        AppLogArea.metadata,
-        'Library albums failed',
-        error: error,
-        stack: stack,
-      );
-      emit(
-        state.copyWith(
+        LibrarySection.albums => state.copyWith(
           albums: SectionState.error(error, state.albums.data),
         ),
-      );
-      if (error.needsNotice) _notices.emit(Notice.error(error));
-    } finally {
-      _reloading.remove(LibrarySection.albums);
-    }
-  }
-
-  Future<void> _loadArtists() async {
-    if (!_reloading.add(LibrarySection.artists)) return;
-    emit(state.copyWith(artists: SectionState.loading(state.artists.data)));
-    try {
-      final result = await _library.savedArtists(
-        offset: 0,
-        limit: _gridPageSize,
-      );
-      emit(state.copyWith(artists: SectionState.success(result)));
-    } catch (error, stack) {
-      AppLog.instance.error(
-        AppLogArea.metadata,
-        'Library artists failed',
-        error: error,
-        stack: stack,
-      );
-      emit(
-        state.copyWith(
+        LibrarySection.artists => state.copyWith(
           artists: SectionState.error(error, state.artists.data),
         ),
-      );
-      if (error.needsNotice) _notices.emit(Notice.error(error));
-    } finally {
-      _reloading.remove(LibrarySection.artists);
-    }
-  }
+      };
 
   Future<void> _loadMore<T extends Object>({
     required SectionState<PaginatedResult<T>> current,

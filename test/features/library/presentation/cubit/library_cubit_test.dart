@@ -48,6 +48,15 @@ void main() {
     externalUri: '',
     owner: User(id: 'u1', name: 'me', externalUri: ''),
   );
+  const album = Album(
+    id: 'al1',
+    name: 'Abbey Road',
+    artists: [],
+    releaseDate: '1969',
+    externalUri: '',
+    totalTracks: 12,
+    albumType: AlbumType.album,
+  );
 
   setUp(() {
     registerTestErrorPresentation();
@@ -227,6 +236,135 @@ void main() {
         limit: any(named: 'limit'),
       ),
     );
+  });
+
+  test('a saved change during a load queues one more load', () async {
+    cubit = buildCubit(authenticated: true);
+    stubEmptySections();
+    final first = Completer<PaginatedResult<Album>>();
+    var calls = 0;
+    when(() => user.savedAlbums(offset: 0, limit: 20)).thenAnswer((_) {
+      calls++;
+      return calls == 1
+          ? first.future
+          : Future<PaginatedResult<Album>>.value(page<Album>([album]));
+    });
+
+    await cubit.loadAll();
+    await pumpEventQueue();
+    expect(calls, 1);
+
+    index.pushSavedChange(MediaItemType.album);
+    await pumpEventQueue();
+    expect(calls, 1, reason: 'the in-flight load must not be duplicated');
+
+    first.complete(page<Album>([]));
+    await pumpEventQueue();
+
+    expect(calls, 2);
+    expect(cubit.state.albums.data.items.single.id, 'al1');
+  });
+
+  test('repeated changes during one load queue a single load', () async {
+    cubit = buildCubit(authenticated: true);
+    stubEmptySections();
+    final first = Completer<PaginatedResult<Album>>();
+    var calls = 0;
+    when(() => user.savedAlbums(offset: 0, limit: 20)).thenAnswer((_) {
+      calls++;
+      return calls == 1
+          ? first.future
+          : Future<PaginatedResult<Album>>.value(page<Album>([]));
+    });
+
+    await cubit.loadAll();
+    await pumpEventQueue();
+
+    for (var i = 0; i < 3; i++) {
+      index.pushSavedChange(MediaItemType.album);
+      await pumpEventQueue();
+    }
+
+    first.complete(page<Album>([]));
+    await pumpEventQueue();
+
+    verify(() => user.savedAlbums(offset: 0, limit: 20)).called(2);
+  });
+
+  test('a full load supersedes queued reloads', () async {
+    cubit = buildCubit(authenticated: true);
+    stubEmptySections();
+    final first = Completer<PaginatedResult<Album>>();
+    var calls = 0;
+    when(() => user.savedAlbums(offset: 0, limit: 20)).thenAnswer((_) {
+      calls++;
+      return calls == 1
+          ? first.future
+          : Future<PaginatedResult<Album>>.value(page<Album>([album]));
+    });
+
+    await cubit.loadAll();
+    await pumpEventQueue();
+    index.pushSavedChange(MediaItemType.album);
+    await pumpEventQueue();
+
+    // The auth transition already reloads every section, so the queued one is
+    // obsolete.
+    await cubit.loadAll();
+    await pumpEventQueue();
+    first.complete(page<Album>([]));
+    await pumpEventQueue();
+
+    expect(calls, 1);
+  });
+
+  test('a queued reload is dropped when the plugin is unloaded', () async {
+    cubit = buildCubit(authenticated: true);
+    stubEmptySections();
+    final first = Completer<PaginatedResult<Album>>();
+    var calls = 0;
+    when(() => user.savedAlbums(offset: 0, limit: 20)).thenAnswer((_) {
+      calls++;
+      return calls == 1
+          ? first.future
+          : Future<PaginatedResult<Album>>.value(page<Album>([album]));
+    });
+
+    await cubit.loadAll();
+    await pumpEventQueue();
+    index.pushSavedChange(MediaItemType.album);
+    await pumpEventQueue();
+
+    when(() => engine.hasMetadata).thenReturn(false);
+    first.complete(page<Album>([]));
+    await pumpEventQueue();
+
+    expect(calls, 1);
+    expect(cubit.state.albums.error, isNull);
+  });
+
+  test('a queued reload is dropped when the cubit is closed', () async {
+    cubit = buildCubit(authenticated: true);
+    stubEmptySections();
+    final first = Completer<PaginatedResult<Album>>();
+    var calls = 0;
+    when(() => user.savedAlbums(offset: 0, limit: 20)).thenAnswer((_) {
+      calls++;
+      return calls == 1
+          ? first.future
+          : Future<PaginatedResult<Album>>.value(page<Album>([album]));
+    });
+
+    await cubit.loadAll();
+    await pumpEventQueue();
+    index.pushSavedChange(MediaItemType.album);
+    await pumpEventQueue();
+
+    await cubit.close();
+    first.complete(page<Album>([]));
+    await pumpEventQueue();
+
+    expect(calls, 1);
   });
 
   test('a track change reloads no library section', () async {
