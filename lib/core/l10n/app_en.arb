@@ -42,6 +42,7 @@
   "pluginActionUpdate": "Update",
   "pluginActionReinstall": "Reinstall",
   "pluginActionReplace": "Replace…",
+  "pluginReplacePageTitle": "Replace plugin",
   "pluginUpdateTo": "Update to v{version}",
   "@pluginUpdateTo": {
     "placeholders": {
@@ -55,7 +56,6 @@
       "name": { "type": "String" }
     }
   },
-  "pluginNoAlternatives": "No other plugins are available for this type.",
   "pluginSetupNotInstalled": "Not installed",
   "pluginSetupLoadFailed": "Could not load",
   "pluginSetupLoadFailedMessage": "The plugin is installed but did not start. Reinstall or replace it below.",

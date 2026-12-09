@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:music_are/core/errors/exception_localizer.dart';
 import 'package:music_are/core/l10n/l10n_extension.dart';
-import 'package:music_are/core/widgets/bottom_sheets/plugin_selection_bottom_sheet.dart';
+import 'package:music_are/core/router/app_navigator.dart';
 import 'package:music_are/core/widgets/dialogs.dart';
 import 'package:music_are/features/plugin/management/presentation/cubit/plugin_manager_cubit.dart';
 import 'package:music_are/features/plugin/management/presentation/cubit/plugin_manager_state.dart';
@@ -75,7 +75,12 @@ class _PluginActionsSectionState extends State<PluginActionsSection> {
                   ),
                   const SizedBox(height: 8.0),
                   FilledButton.tonal(
-                    onPressed: busy ? null : _showAlternatives,
+                    onPressed: busy
+                        ? null
+                        : () => AppNavigator.toPluginReplace(
+                            context,
+                            widget.type,
+                          ),
                     child: Text(l10n.pluginActionReplace),
                   ),
                   const SizedBox(height: 8.0),
@@ -132,25 +137,5 @@ class _PluginActionsSectionState extends State<PluginActionsSection> {
           ? l10n.pluginNoPublishedRelease
           : l10n.updateStatusUpToDate,
     );
-  }
-
-  Future<void> _showAlternatives() async {
-    final cubit = context.read<PluginManagerCubit>();
-    final manifest = await PluginSelectionBottomSheet.show(
-      context,
-      type: widget.type,
-      alternatives: cubit.alternatives(widget.type),
-    );
-    if (manifest == null || !mounted) return;
-
-    final confirmed = await Dialogs.confirm(
-      context,
-      title: context.l10n.pluginReplaceTitle,
-      message: context.l10n.pluginReplaceMessage(manifest.name),
-      confirmLabel: context.l10n.pluginActionReplace,
-    );
-    if (confirmed) {
-      await cubit.change(widget.type, manifest);
-    }
   }
 }

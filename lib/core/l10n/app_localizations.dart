@@ -310,6 +310,12 @@ abstract class AppLocalizations {
   /// **'Replace…'**
   String get pluginActionReplace;
 
+  /// No description provided for @pluginReplacePageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace plugin'**
+  String get pluginReplacePageTitle;
+
   /// No description provided for @pluginUpdateTo.
   ///
   /// In en, this message translates to:
@@ -327,12 +333,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The current plugin will be removed and replaced by \"{name}\". Continue?'**
   String pluginReplaceMessage(String name);
-
-  /// No description provided for @pluginNoAlternatives.
-  ///
-  /// In en, this message translates to:
-  /// **'No other plugins are available for this type.'**
-  String get pluginNoAlternatives;
 
   /// No description provided for @pluginSetupNotInstalled.
   ///

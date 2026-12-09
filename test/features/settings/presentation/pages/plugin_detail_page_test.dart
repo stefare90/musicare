@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:musicare_host_sdk/auth.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:music_are/core/di/injection.dart';
 import 'package:music_are/core/l10n/app_localizations.dart';
 import 'package:music_are/features/plugin/management/presentation/cubit/plugin_manager_cubit.dart';
 import 'package:music_are/features/plugin/management/presentation/cubit/plugin_manager_state.dart';
@@ -14,7 +16,9 @@ import 'package:music_are/features/plugin/shared/data/models/plugin_auth_state.d
 import 'package:music_are/features/plugin/shared/data/models/plugin_manifest.dart';
 import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptions.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_type.dart';
+import 'package:music_are/features/plugin/shared/data/services/plugin_catalog.dart';
 import 'package:music_are/features/settings/presentation/pages/plugin_detail_page.dart';
+import 'package:music_are/features/settings/presentation/pages/plugin_replace_page.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
@@ -22,6 +26,7 @@ import '../../../../helpers/audio_source_test_helpers.dart';
 import '../../../../helpers/error_presentation_test_helpers.dart';
 import '../../../../helpers/metadata_plugin_test_helpers.dart';
 import '../../../../helpers/plugin_session_cubit_test_helpers.dart';
+import '../../../../helpers/plugin_catalog_test_helpers.dart';
 import '../../../../helpers/plugin_manager_test_helpers.dart';
 
 class FakeUrlLauncher extends Fake
@@ -93,7 +98,9 @@ void main() {
           metadata: testRuntimeLoaded(testPluginManifest()),
           audioSource: testRuntimeLoaded(testAudioSourceManifest()),
           authStates: {
-            PluginType.metadata: const PluginAuthState.signedIn(Account(id: 'listener', displayName: 'Listener')),
+            PluginType.metadata: const PluginAuthState.signedIn(
+              Account(id: 'listener', displayName: 'Listener'),
+            ),
           },
         ),
       ),
@@ -118,9 +125,7 @@ void main() {
           pluginCubit: buildTestPluginSessionCubit(
             metadata: testRuntimeLoaded(testPluginManifest()),
             audioSource: testRuntimeLoaded(testAudioSourceManifest()),
-            authStates: {
-              PluginType.metadata: const PluginAuthState.signedIn(),
-            },
+            authStates: {PluginType.metadata: const PluginAuthState.signedIn()},
           ),
         ),
       );
@@ -145,7 +150,9 @@ void main() {
           metadata: testRuntimeLoaded(testPluginManifest()),
           audioSource: testRuntimeLoaded(testAudioSourceManifest()),
           authStates: {
-            PluginType.metadata: const PluginAuthState.signedIn(Account(id: 'listener', displayName: 'Listener')),
+            PluginType.metadata: const PluginAuthState.signedIn(
+              Account(id: 'listener', displayName: 'Listener'),
+            ),
           },
         ),
       ),
@@ -253,62 +260,66 @@ void main() {
     expect(find.text('Reinstall'), findsOneWidget);
   });
 
-  testWidgets('confirming Replace changes the plugin', (tester) async {
-    final installed = testPluginManifest();
-    final alternative = PluginManifest(
-      id: 'other.plugin',
-      packageId: 'other_plugin',
-      type: 'metadata',
-      name: 'Other Provider',
-      version: '1.0.0',
-      pluginSdkVersion: '6.0.0',
-      author: 'Tester',
-      description: 'Other',
-    );
-    final management = buildMockPluginManagerCubit(
-      state: testManagerState(
-        metadataSlot: testPluginSlot(installed: installed),
-        audioSource: testAudioSourceManifest(),
-      ),
-    );
-    when(
-      () => management.alternatives(PluginType.metadata),
-    ).thenAnswer((_) async => [alternative]);
-    when(
-      () => management.change(PluginType.metadata, alternative),
-    ).thenAnswer((_) async {});
+  testWidgets('Replace… opens the replace plugin page', (tester) async {
+    final catalog = MockPluginCatalog();
+    when(() => catalog.latest(PluginType.metadata)).thenAnswer((_) async => {});
+    when(() => catalog.reload()).thenAnswer((_) async {});
+    sl.registerSingleton<PluginCatalog>(catalog);
+    registerTestErrorPresentation();
+    addTearDown(sl.reset);
 
     await tester.pumpWidget(
-      buildTestableWidget(
-        type: PluginType.metadata,
-        managementCubit: management,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<PluginSessionCubit>.value(
+            value: buildTestPluginSessionCubit(
+              metadata: testRuntimeLoaded(testPluginManifest()),
+              audioSource: testRuntimeLoaded(testAudioSourceManifest()),
+            ),
+          ),
+          BlocProvider<UserCubit>.value(value: TestUserCubit(testUserState())),
+          BlocProvider<PluginManagerCubit>.value(
+            value: buildMockPluginManagerCubit(
+              state: testManagerState(
+                metadataSlot: testPluginSlot(installed: testPluginManifest()),
+              ),
+            ),
+          ),
+        ],
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: GoRouter(
+            initialLocation: '/settings/plugin/metadata',
+            routes: [
+              GoRoute(
+                path: '/settings/plugin/:type',
+                builder: (context, state) =>
+                    const PluginDetailPage(type: PluginType.metadata),
+                routes: [
+                  GoRoute(
+                    path: 'replace',
+                    builder: (context, state) =>
+                        const PluginReplacePage(type: PluginType.metadata),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Replace…'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Other Provider'));
-    await tester.pumpAndSettle();
 
-    expect(find.text('Replace plugin?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-    await tester.pumpAndSettle();
-    verifyNever(() => management.change(PluginType.metadata, alternative));
-
-    await tester.tap(find.text('Replace…'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Other Provider'));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.widgetWithText(ElevatedButton, 'Replace…'),
-      ),
+    expect(find.text('Replace plugin'), findsOneWidget);
+    expect(find.text('Metadata plugins on GitHub'), findsOneWidget);
+    expect(
+      find.text('No plugins found on GitHub tagged with "musicare-plugin".'),
+      findsOneWidget,
     );
-    await tester.pumpAndSettle();
-
-    verify(() => management.change(PluginType.metadata, alternative)).called(1);
   });
 
   group('Check for update', () {
@@ -490,14 +501,17 @@ void main() {
 
       // A 403 is the exhausted quota, not a generic network failure.
       expect(
-        find.text('The provider is limiting requests. Please try again shortly.'),
+        find.text(
+          'The provider is limiting requests. Please try again shortly.',
+        ),
         findsOneWidget,
       );
     });
   });
 
   group('Repository', () {
-    const repository = 'https://github.com/stefare90/musicare_metadata_musicbrainz_plugin';
+    const repository =
+        'https://github.com/stefare90/musicare_metadata_musicbrainz_plugin';
     late FakeUrlLauncher launcher;
 
     setUp(() {

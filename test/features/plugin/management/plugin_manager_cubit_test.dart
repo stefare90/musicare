@@ -270,11 +270,4 @@ void main() {
     expect(entry.level, AppLogLevel.error);
     expect(entry.message, 'Plugin metadata operation failed');
   });
-
-  test('alternatives delegate to the manager', () async {
-    when(() => manager.alternatives(PluginType.metadata)).thenAnswer((_) async => [remote]);
-
-    expect(await cubit.alternatives(PluginType.metadata), [remote]);
-    verify(() => manager.alternatives(PluginType.metadata)).called(1);
-  });
 }

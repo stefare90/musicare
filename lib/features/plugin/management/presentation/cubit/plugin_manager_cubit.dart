@@ -103,9 +103,6 @@ class PluginManagerCubit extends SafeCubit<PluginManagerState> {
   Future<void> change(PluginType type, PluginManifest target) =>
       _apply(type, target);
 
-  Future<List<PluginManifest>> alternatives(PluginType type) =>
-      _manager.alternatives(type);
-
   Future<void> _applyFromRemote(PluginType type) async {
     final remote = state.slot(type).remote;
     if (remote == null) {

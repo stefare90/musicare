@@ -60,11 +60,11 @@ abstract class Dialogs {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(cancelLabel ?? context.l10n.cancel),
+              child: Text(cancelLabel ?? dialogContext.l10n.cancel),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(confirmLabel ?? context.l10n.confirm),
+              child: Text(confirmLabel ?? dialogContext.l10n.confirm),
             ),
           ],
         );

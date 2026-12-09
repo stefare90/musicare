@@ -121,6 +121,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluginActionReplace => 'Replace…';
 
   @override
+  String get pluginReplacePageTitle => 'Replace plugin';
+
+  @override
   String pluginUpdateTo(String version) {
     return 'Update to v$version';
   }
@@ -132,10 +135,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String pluginReplaceMessage(String name) {
     return 'The current plugin will be removed and replaced by \"$name\". Continue?';
   }
-
-  @override
-  String get pluginNoAlternatives =>
-      'No other plugins are available for this type.';
 
   @override
   String get pluginSetupNotInstalled => 'Not installed';

@@ -368,24 +368,6 @@ void main() {
     verifyNever(() => runtime.unload());
   });
 
-  test('alternatives exclude the active and incompatible plugins', () async {
-    final alternative = manifest(id: 'other.plugin');
-    when(() => catalog.latest(PluginType.metadata)).thenAnswer(
-      (_) async => {
-        installed.id: installed,
-        alternative.id: alternative,
-        target.id: target,
-      },
-    );
-    when(() => runtime.isCompatible(installed)).thenReturn(true);
-    when(() => runtime.isCompatible(alternative)).thenReturn(true);
-    when(() => runtime.isCompatible(target)).thenReturn(false);
-
-    final result = await manager.alternatives(PluginType.metadata);
-
-    expect(result, [alternative]);
-  });
-
   group('with a real plugin store', () {
     late Directory tempDir;
     late PluginStorage realStorage;

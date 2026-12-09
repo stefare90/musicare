@@ -62,6 +62,10 @@ abstract class AppNavigator {
     context.push('${AppRoutes.settingsPlugin}/${type.name}');
   }
 
+  static void toPluginReplace(BuildContext context, PluginType type) {
+    context.push(AppRoutes.settingsPluginReplace(type.name));
+  }
+
   static void toPluginSetup(BuildContext context) {
     context.go(AppRoutes.pluginSetup);
   }

@@ -85,19 +85,6 @@ class PluginManager {
     );
   }
 
-  Future<List<PluginManifest>> alternatives(PluginType type) async {
-    final plugin = registry.entryOf(type).lifecycle;
-    final activeId = preferences.activePluginId(type);
-    final manifests = await catalog.latest(type);
-    return manifests.values
-        .where(
-          (manifest) =>
-              manifest.id != activeId && plugin.isCompatible(manifest),
-        )
-        .toList()
-      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-  }
-
   Future<PluginManifest> apply(PluginType type, PluginManifest target) async {
     final entry = registry.entryOf(type);
     final plugin = entry.lifecycle;
