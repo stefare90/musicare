@@ -19,6 +19,10 @@ class LikedTracksCubit extends SafeCubit<LikedTracksState> {
   final UserFavorites _favorites;
   StreamSubscription<MediaItemType>? _savedMediaSubscription;
   bool _isLoading = false;
+
+  /// A saved-track change arrived while a load was in flight: that fetch returns
+  /// pre-change data, so one more load runs after it.
+  bool _pendingReload = false;
   bool _skipNextTrackEvent = false;
 
   static const int _pageSize = 20;
@@ -36,12 +40,15 @@ class LikedTracksCubit extends SafeCubit<LikedTracksState> {
             _skipNextTrackEvent = false;
             return;
           }
-          unawaited(load());
+          unawaited(load(queueIfBusy: true));
         });
   }
 
-  Future<void> load() async {
-    if (_isLoading) return;
+  Future<void> load({bool queueIfBusy = false}) async {
+    if (_isLoading) {
+      if (queueIfBusy) _pendingReload = true;
+      return;
+    }
     if (!_library.hasMetadata) {
       emit(
         LikedTracksState(
@@ -70,7 +77,15 @@ class LikedTracksCubit extends SafeCubit<LikedTracksState> {
       if (error.needsNotice) _notices.emit(Notice.error(error));
     } finally {
       _isLoading = false;
+      _drainPending();
     }
+  }
+
+  void _drainPending() {
+    if (!_pendingReload || isClosed) return;
+    _pendingReload = false;
+    if (!_library.hasMetadata) return;
+    unawaited(load());
   }
 
   Future<void> loadMore() async {

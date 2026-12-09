@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
@@ -204,6 +206,139 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(cubit.state.tracks.data.items.single.id, 't1');
+  });
+
+  test('a track change during a load queues one more load', () async {
+    final first = Completer<PaginatedResult<Track>>();
+    var fetches = 0;
+    when(() => user.savedTracks(offset: 0, limit: 20)).thenAnswer((_) {
+      fetches++;
+      return fetches == 1
+          ? first.future
+          : Future<PaginatedResult<Track>>.value(
+              PaginatedResult<Track>(
+                items: [track],
+                total: 1,
+                offset: 0,
+                limit: 20,
+              ),
+            );
+    });
+
+    final firstLoad = cubit.load();
+    await pumpEventQueue();
+    expect(fetches, 1);
+
+    savedMedia.pushSavedChange(MediaItemType.track);
+    await pumpEventQueue();
+    expect(fetches, 1, reason: 'the in-flight load must not be duplicated');
+
+    first.complete(
+      PaginatedResult<Track>(items: [], total: 0, offset: 0, limit: 20),
+    );
+    await firstLoad;
+    await pumpEventQueue();
+
+    expect(fetches, 2);
+    expect(cubit.state.tracks.data.items.single.id, 't1');
+  });
+
+  test('repeated track changes during one load queue a single load', () async {
+    final first = Completer<PaginatedResult<Track>>();
+    var fetches = 0;
+    when(() => user.savedTracks(offset: 0, limit: 20)).thenAnswer((_) {
+      fetches++;
+      return fetches == 1
+          ? first.future
+          : Future<PaginatedResult<Track>>.value(
+              PaginatedResult<Track>(
+                items: [track],
+                total: 1,
+                offset: 0,
+                limit: 20,
+              ),
+            );
+    });
+
+    final firstLoad = cubit.load();
+    await pumpEventQueue();
+    for (var i = 0; i < 3; i++) {
+      savedMedia.pushSavedChange(MediaItemType.track);
+      await pumpEventQueue();
+    }
+
+    first.complete(
+      PaginatedResult<Track>(items: [], total: 0, offset: 0, limit: 20),
+    );
+    await firstLoad;
+    await pumpEventQueue();
+
+    verify(() => user.savedTracks(offset: 0, limit: 20)).called(2);
+  });
+
+  test('a queued load is dropped when the plugin is unloaded', () async {
+    final first = Completer<PaginatedResult<Track>>();
+    var fetches = 0;
+    when(() => user.savedTracks(offset: 0, limit: 20)).thenAnswer((_) {
+      fetches++;
+      return fetches == 1
+          ? first.future
+          : Future<PaginatedResult<Track>>.value(
+              PaginatedResult<Track>(
+                items: [track],
+                total: 1,
+                offset: 0,
+                limit: 20,
+              ),
+            );
+    });
+
+    final firstLoad = cubit.load();
+    await pumpEventQueue();
+    savedMedia.pushSavedChange(MediaItemType.track);
+    await pumpEventQueue();
+
+    when(() => engine.hasMetadata).thenReturn(false);
+    first.complete(
+      PaginatedResult<Track>(items: [], total: 0, offset: 0, limit: 20),
+    );
+    await firstLoad;
+    await pumpEventQueue();
+
+    expect(fetches, 1);
+    expect(cubit.state.tracks.error, isNull);
+  });
+
+  test('a queued load is dropped when the cubit is closed', () async {
+    final first = Completer<PaginatedResult<Track>>();
+    var fetches = 0;
+    when(() => user.savedTracks(offset: 0, limit: 20)).thenAnswer((_) {
+      fetches++;
+      return fetches == 1
+          ? first.future
+          : Future<PaginatedResult<Track>>.value(
+              PaginatedResult<Track>(
+                items: [track],
+                total: 1,
+                offset: 0,
+                limit: 20,
+              ),
+            );
+    });
+
+    final firstLoad = cubit.load();
+    await pumpEventQueue();
+    savedMedia.pushSavedChange(MediaItemType.track);
+    await pumpEventQueue();
+
+    await cubit.close();
+    first.complete(
+      PaginatedResult<Track>(items: [], total: 0, offset: 0, limit: 20),
+    );
+    await firstLoad;
+    await pumpEventQueue();
+
+    expect(fetches, 1);
   });
 
   test('removeTrack drops the track optimistically', () async {
