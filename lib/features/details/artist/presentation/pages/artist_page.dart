@@ -194,7 +194,8 @@ class _ArtistViewState extends State<_ArtistView> {
                     state.related.isLoading &&
                     state.related.data.items.isNotEmpty,
                 hasMore:
-                    state.related.data.items.length < state.related.data.total,
+                    state.related.data.offset + state.related.data.limit <
+                    state.related.data.total,
                 error: state.related.data.items.isEmpty
                     ? state.related.error
                     : null,

@@ -210,6 +210,136 @@ void main() {
       expect(cubit.state.topTracks.data.items[1].name, equals('Track 2'));
     });
 
+    group('fetchMoreRelated', () {
+      Artist relatedArtist(String id) =>
+          Artist(id: id, name: 'Artist $id', externalUri: '');
+
+      Future<void> loadFirstPage({
+        required List<Artist> items,
+        required int total,
+      }) async {
+        when(() => mockPluginEngine.hasMetadata).thenReturn(true);
+        when(() => mockPluginEngine.metadata).thenReturn(mockMetadataPlugin);
+        when(() => mockMetadataPlugin.artist).thenReturn(mockArtistService);
+        when(
+          () => mockArtistService.getArtist('a1'),
+        ).thenAnswer((_) async => fullArtist);
+        when(
+          () => mockArtistService.topTracks('a1', offset: 0, limit: 6),
+        ).thenAnswer((_) async => const PaginatedResult.empty());
+        when(
+          () => mockArtistService.albums('a1', offset: 0, limit: 6),
+        ).thenAnswer((_) async => const PaginatedResult.empty());
+        when(
+          () => mockArtistService.related('a1', offset: 0, limit: 6),
+        ).thenAnswer(
+          (_) async => PaginatedResult(
+            items: items,
+            total: total,
+            offset: 0,
+            limit: 6,
+          ),
+        );
+
+        await cubit.loadArtist();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+
+      test('advances the offset over candidates, not over resolved items', () async {
+        // 18 candidates, 6 per page, two per page unresolvable: every page
+        // resolves 4 profiles, so items.length would ask 4 and then 8.
+        await loadFirstPage(
+          items: ['r1', 'r2', 'r3', 'r4'].map(relatedArtist).toList(),
+          total: 18,
+        );
+        when(() => mockArtistService.related('a1', offset: 6, limit: 6)).thenAnswer(
+          (_) async => PaginatedResult(
+            items: ['r4', 'r5', 'r6', 'r7'].map(relatedArtist).toList(),
+            total: 18,
+            offset: 6,
+            limit: 6,
+          ),
+        );
+        when(
+          () => mockArtistService.related('a1', offset: 12, limit: 6),
+        ).thenAnswer(
+          (_) async => PaginatedResult(
+            items: ['r8', 'r9', 'r10', 'r11'].map(relatedArtist).toList(),
+            total: 18,
+            offset: 12,
+            limit: 6,
+          ),
+        );
+
+        await cubit.fetchMoreRelated(limit: 6);
+
+        expect(
+          cubit.state.related.data.items.map((a) => a.id),
+          ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7'],
+        );
+        expect(cubit.state.related.data.offset, 6);
+        expect(cubit.state.related.data.limit, 6);
+
+        await cubit.fetchMoreRelated(limit: 6);
+
+        final ids = cubit.state.related.data.items.map((a) => a.id).toList();
+        expect(ids, hasLength(11));
+        expect(ids.toSet(), hasLength(ids.length));
+        expect(ids.first, 'r1');
+        expect(ids.last, 'r11');
+        verify(
+          () => mockArtistService.related('a1', offset: 6, limit: 6),
+        ).called(1);
+        verify(
+          () => mockArtistService.related('a1', offset: 12, limit: 6),
+        ).called(1);
+
+        // Candidates exhausted (12 + 6 == 18) even though 11 < 18 items are shown.
+        await cubit.fetchMoreRelated(limit: 6);
+        verifyNever(
+          () => mockArtistService.related('a1', offset: 18, limit: 6),
+        );
+      });
+
+      test('stops when the candidates are covered by short pages', () async {
+        await loadFirstPage(
+          items: ['r1', 'r2', 'r3', 'r4'].map(relatedArtist).toList(),
+          total: 10,
+        );
+        when(
+          () => mockArtistService.related('a1', offset: 6, limit: 6),
+        ).thenAnswer(
+          (_) async => PaginatedResult(
+            items: ['r5', 'r6'].map(relatedArtist).toList(),
+            total: 10,
+            offset: 6,
+            limit: 6,
+          ),
+        );
+
+        await cubit.fetchMoreRelated(limit: 6);
+        await cubit.fetchMoreRelated(limit: 6);
+
+        expect(cubit.state.related.data.items, hasLength(6));
+        verify(
+          () => mockArtistService.related('a1', offset: 6, limit: 6),
+        ).called(1);
+        verifyNever(
+          () => mockArtistService.related('a1', offset: 12, limit: 6),
+        );
+      });
+
+      test('keeps an empty related list unchanged', () async {
+        await loadFirstPage(items: const [], total: 0);
+
+        await cubit.fetchMoreRelated(limit: 6);
+
+        expect(cubit.state.related.data.items, isEmpty);
+        expect(cubit.state.related.data.total, 0);
+        verifyNever(() => mockArtistService.related('a1', offset: 6, limit: 6));
+      });
+    });
+
     test('a section fetch emits a notice when it needs one', () async {
       when(() => mockPluginEngine.hasMetadata).thenReturn(true);
       when(() => mockPluginEngine.metadata).thenReturn(mockMetadataPlugin);
@@ -314,7 +444,7 @@ void main() {
       ).thenAnswer(
         (_) async => PaginatedResult(
           items: [initialArtist],
-          total: 2,
+          total: 8,
           offset: 0,
           limit: 6,
         ),
@@ -322,7 +452,7 @@ void main() {
       for (final call in [
         () => mockArtistService.topTracks('a1', offset: 1, limit: 6),
         () => mockArtistService.albums('a1', offset: 1, limit: 6),
-        () => mockArtistService.related('a1', offset: 1, limit: 6),
+        () => mockArtistService.related('a1', offset: 6, limit: 6),
       ]) {
         when(call).thenAnswer((_) async => throw Exception('more'));
       }

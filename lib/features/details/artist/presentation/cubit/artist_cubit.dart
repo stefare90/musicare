@@ -192,20 +192,24 @@ class ArtistCubit extends SafeCubit<ArtistState> {
   Future<void> fetchMoreRelated({int limit = 6}) async {
     if (state.related.isLoading || _isFetchingMoreRelated) return;
     final currentData = state.related.data;
-    if (currentData.items.length >= currentData.total) return;
+    if (currentData.offset + currentData.limit >= currentData.total) return;
 
     _isFetchingMoreRelated = true;
     emit(state.copyWith(related: SectionState.loading(currentData)));
 
     try {
-      final offset = currentData.items.length;
+      final offset = currentData.offset + currentData.limit;
       final result = await _media.artistRelated(
         state.artist.id,
         offset: offset,
         limit: limit,
       );
 
-      final combined = [...currentData.items, ...result.items];
+      final combined = <Artist>[];
+      final seen = <String>{};
+      for (final artist in [...currentData.items, ...result.items]) {
+        if (seen.add(artist.id)) combined.add(artist);
+      }
       final updatedResult = PaginatedResult<Artist>(
         items: combined,
         total: result.total,
