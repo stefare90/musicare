@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:musicare_host_sdk/auth.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:music_are/core/log/app_log.dart';

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:musicare_host_sdk/auth.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/cubit/safe_cubit.dart';
 import 'package:music_are/core/log/app_log.dart';

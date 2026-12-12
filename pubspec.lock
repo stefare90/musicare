@@ -489,8 +489,8 @@ packages:
     dependency: "direct main"
     description:
       path: "dart/host_sdk"
-      ref: main
-      resolved-ref: c628fde1ae7e8b4888a14dca894e72d9bc425b90
+      ref: "feat/lyrics"
+      resolved-ref: a9d1eedebbf9032ef57f4a2eaac77bfeda146967
       url: "https://github.com/stefare90/musicare_plugin_sdk.git"
     source: git
     version: "1.0.0"
@@ -498,8 +498,8 @@ packages:
     dependency: "direct main"
     description:
       path: "dart/runtime_host"
-      ref: main
-      resolved-ref: c628fde1ae7e8b4888a14dca894e72d9bc425b90
+      ref: "feat/lyrics"
+      resolved-ref: a9d1eedebbf9032ef57f4a2eaac77bfeda146967
       url: "https://github.com/stefare90/musicare_plugin_sdk.git"
     source: git
     version: "0.0.1"
