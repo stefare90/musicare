@@ -2,7 +2,7 @@ import 'dart:collection';
 
 enum AppLogLevel { debug, info, warn, error }
 
-enum AppLogArea { runtime, plugin, auth, metadata, audio, player, update, ui }
+enum AppLogArea { runtime, plugin, auth, metadata, audio, lyrics, player, update, ui }
 
 class AppLogEntry {
   const AppLogEntry({

@@ -8,6 +8,7 @@ import 'package:music_are/core/services/network_service.dart';
 import 'package:music_are/core/services/preferences_service.dart';
 import 'package:music_are/core/theme/presentation/cubit/theme_cubit.dart';
 import 'package:music_are/features/listening/data/services/listening_tracker.dart';
+import 'package:music_are/features/lyrics/data/repositories/lyrics_repository.dart';
 import 'package:music_are/features/plugin/metadata/data/services/metadata_history_sink.dart';
 import 'package:music_are/features/player/data/services/audio_player_driver.dart';
 import 'package:music_are/features/player/data/services/audio_player_service.dart';
@@ -157,6 +158,9 @@ RuntimeServices initRuntimeDependencies(
   );
   sl.registerLazySingleton<MediaRepository>(
     () => MediaRepository(metadataEngine),
+  );
+  sl.registerLazySingleton<LyricsRepository>(
+    () => LyricsRepository(lyricsEngine),
   );
   final userCubit = UserCubit(
     metadataAuth,

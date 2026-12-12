@@ -151,5 +151,26 @@ void main() {
       expect(service.getLanguageCode(), 'en');
       expect(prefs.getString('language_code'), 'en');
     });
+
+    test('lyrics language override defaults to null and round-trips', () async {
+      expect(service.getLyricsLanguage(), isNull);
+
+      await service.setLyricsLanguage('it');
+
+      expect(service.getLyricsLanguage(), 'it');
+      expect(prefs.getString('lyrics_language'), 'it');
+
+      await service.clearLyricsLanguage();
+      expect(service.getLyricsLanguage(), isNull);
+    });
+
+    test('lyrics translation defaults to off and round-trips', () async {
+      expect(service.getLyricsTranslationEnabled(), isFalse);
+
+      await service.setLyricsTranslationEnabled(true);
+
+      expect(service.getLyricsTranslationEnabled(), isTrue);
+      expect(prefs.getBool('lyrics_translation_enabled'), isTrue);
+    });
   });
 }

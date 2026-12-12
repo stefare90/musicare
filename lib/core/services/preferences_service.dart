@@ -16,6 +16,8 @@ class PreferencesService {
   static const String _accentKey = 'accent_color';
   static const String _amoledBlackKey = 'amoled_black';
   static const String _languageCodeKey = 'language_code';
+  static const String _lyricsLanguageKey = 'lyrics_language';
+  static const String _lyricsTranslationKey = 'lyrics_translation_enabled';
   static const String _infiniteMusicKey = 'infinite_music';
   static const String _runtimeSessionKey = 'runtime_session';
 
@@ -95,6 +97,16 @@ class PreferencesService {
   String? getLanguageCode() => _prefs.getString(_languageCodeKey);
   Future<bool> setLanguageCode(String code) =>
       _prefs.setString(_languageCodeKey, code);
+
+  String? getLyricsLanguage() => _prefs.getString(_lyricsLanguageKey);
+  Future<bool> setLyricsLanguage(String code) =>
+      _prefs.setString(_lyricsLanguageKey, code);
+  Future<bool> clearLyricsLanguage() => _prefs.remove(_lyricsLanguageKey);
+
+  bool getLyricsTranslationEnabled() =>
+      _prefs.getBool(_lyricsTranslationKey) ?? false;
+  Future<bool> setLyricsTranslationEnabled(bool value) =>
+      _prefs.setBool(_lyricsTranslationKey, value);
 
   bool? getInfiniteMusic() => _prefs.getBool(_infiniteMusicKey);
   Future<bool> setInfiniteMusic(bool value) =>
