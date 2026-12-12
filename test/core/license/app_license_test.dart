@@ -12,8 +12,8 @@ void main() {
   test('bundles the project license as an asset', () async {
     final text = await rootBundle.loadString(AppAssets.license);
 
-    expect(text, contains('BSD 3-Clause License'));
-    expect(text, contains('Copyright (c) 2026, stefare'));
+    expect(text, contains('GNU GENERAL PUBLIC LICENSE'));
+    expect(text, contains('Version 3, 29 June 2007'));
   });
 
   test('registers the bundled license text for the license page', () async {
@@ -25,8 +25,11 @@ void main() {
 
     expect(entries, isNotEmpty);
     final text = entries.first.paragraphs.map((p) => p.text).join('\n');
-    expect(text, contains('BSD 3-Clause License'));
-    expect(text, contains('Neither the name of the copyright holder'));
+    expect(text, contains('GNU GENERAL PUBLIC LICENSE'));
+    expect(
+      text,
+      contains('Everyone is permitted to copy and distribute verbatim copies'),
+    );
   });
 
   testWidgets('the license page shows the bundled license first', (
@@ -58,7 +61,7 @@ void main() {
     }
 
     expect(
-      find.textContaining('BSD 3-Clause License', findRichText: true),
+      find.textContaining('GNU GENERAL PUBLIC LICENSE', findRichText: true),
       findsWidgets,
     );
   });

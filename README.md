@@ -251,7 +251,7 @@ The dry run is the recommended check before publishing: it runs analyze/tests, t
 Progress and cancellation live in **Settings → Application → App version**, which also shows the installed version and a manual *Check for update*; the same state is summarized in the hub row. The download goes into `<filesDir>/updates` (`updatesDir()` from the `com.musicare.app_update` method channel, so Dart and the `FileProvider` share the path), is written as `.part` with the SHA-256 computed while streaming, and is renamed only after it matches the release digest. A verified APK for the same release is reused without a network call; `Cancel` deletes the partial file. Before the installer is opened, `apkInfo()` reads the package name, `versionCode` and signing certificate from the APK and checks them against the installed app and the release; a mismatch deletes the file. The install itself is an `ACTION_VIEW` intent on a `content://` URI (authority `${applicationId}.fileprovider`) that opens the Android installer prompt. Package name, version and certificate are derived at runtime — there are no signing constants in the repository, so a fork signed with another key updates itself.
 
 #### License
-MusicAre is released under the **BSD-3-Clause** license (see [LICENSE](LICENSE)). The `LICENSE` file is bundled as a Flutter asset and registered in `LicenseRegistry`, so About → License opens the standard license page with the app license and the licenses of all dependencies.
+MusicAre is released under the **GNU General Public License v3.0** (`GPL-3.0-only`, see [LICENSE](LICENSE)): it is free and open source, and commercial use is allowed. If you distribute the app or a modified version, you must publish the corresponding source under the same license. Releases published before this change (up to `1.4.2`) remain available under their original **BSD-3-Clause** license. The `LICENSE` file is bundled as a Flutter asset and registered in `LicenseRegistry`, so About → License opens the standard license page with the app license and the licenses of all dependencies.
 
 ### 3. Run the App
 Once the Python backend is staged, you can run the app normally:
@@ -285,4 +285,4 @@ For what is implemented and what is still missing, per feature area, see the [Fe
 
 ## 📄 License
 
-BSD-3-Clause — see [LICENSE](LICENSE).
+GPL-3.0-only — see [LICENSE](LICENSE). Free and open source; distributions and modified versions must remain under the GPL and provide the corresponding source. Releases published before this change remain under BSD-3-Clause.

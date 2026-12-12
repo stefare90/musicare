@@ -65,7 +65,7 @@ void main() {
     expect(find.text('Repository'), findsOneWidget);
     expect(find.text(AppInfo.repositoryLabel), findsOneWidget);
     expect(find.text('License'), findsOneWidget);
-    expect(find.text('BSD-3-Clause'), findsOneWidget);
+    expect(find.text('GPL-3.0-only'), findsOneWidget);
   });
 
   testWidgets('the founder and the repository open externally', (tester) async {

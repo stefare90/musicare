@@ -4,7 +4,7 @@ import 'package:music_are/core/config/app_assets.dart';
 import 'package:music_are/core/config/app_info.dart';
 
 abstract class AppLicense {
-  static const String spdx = 'BSD-3-Clause';
+  static const String spdx = 'GPL-3.0-only';
 
   /// Registers the repository LICENSE (bundled as an asset) so the standard
   /// Flutter license page lists it next to the package licenses.

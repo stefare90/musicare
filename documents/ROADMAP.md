@@ -57,7 +57,7 @@ Legend: ✅ implemented · ⬜ to do (feature, fix or idea)
 ✅ Appearance: theme (system/light/dark), accent color, absolute-black (AMOLED) toggle, persisted across launches.
 ✅ Playback: infinite music switch (on by default, persisted).
 ✅ Language: application language selector (English only for now), persisted.
-✅ About: app icon, version, founder and repository links, and the license (BSD-3-Clause via the standard license page).
+✅ About: app icon, version, founder and repository links, and the license (GPL-3.0-only via the standard license page).
 ✅ Support → Logs: the flat in-memory event log (time, level, area, message, error and first stack line) with refresh, clear behind a confirmation, and a redacted text copy behind a one-line header; failures shown in the UI (error states and notices) are recorded where they are handled (`lib/features/settings/presentation/pages/logs_page.dart`).
 ⬜ Remaining sections: audio quality, downloads and cache.
 ✅ Per-plugin actions: check for update, update, reinstall and replace with another catalog plugin (with confirmation).
