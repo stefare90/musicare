@@ -176,7 +176,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Metadata'), findsOneWidget);
-    expect(find.text('Not configured'), findsOneWidget);
+    expect(find.text('Lyrics'), findsOneWidget);
+    expect(find.text('Not configured'), findsNWidgets(2));
   });
 
   testWidgets('shows the appearance, language and about sections', (

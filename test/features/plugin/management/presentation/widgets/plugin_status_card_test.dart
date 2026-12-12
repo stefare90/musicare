@@ -122,7 +122,7 @@ void main() {
     expect(find.text('Not installed'), findsOneWidget);
     expect(find.text('Metadata'), findsOneWidget);
     expect(
-      find.text('Needed to browse albums, artists and playlists.'),
+      find.text('Browses albums, artists and playlists.'),
       findsOneWidget,
     );
 
@@ -137,7 +137,25 @@ void main() {
     await tester.pump();
 
     expect(find.text('Audio source'), findsOneWidget);
-    expect(find.text('Needed to play tracks.'), findsOneWidget);
+    expect(find.text('Plays tracks.'), findsOneWidget);
+
+    await tester.pumpWidget(
+      buildTestableWidget(
+        const PluginStatusCard(
+          status: PluginLifecycleStatus.notConfigured,
+          type: PluginType.lyrics,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Lyrics'), findsOneWidget);
+    expect(
+      find.text(
+        'Shows lyrics in the player.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a missing plugin uses the warning colour, never the accent', (

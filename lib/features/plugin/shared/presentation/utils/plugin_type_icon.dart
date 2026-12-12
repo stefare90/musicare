@@ -5,5 +5,6 @@ extension PluginTypeIcon on PluginType {
   IconData get icon => switch (this) {
     PluginType.metadata => Icons.library_music_rounded,
     PluginType.audioSource => Icons.graphic_eq_rounded,
+    PluginType.lyrics => Icons.lyrics_outlined,
   };
 }

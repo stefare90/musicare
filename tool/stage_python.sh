@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stages the flat Python app (both engines + the shared plugin_runtime package + the four
+# Stages the flat Python app (every engine + the shared plugin_runtime package + the
 # contract/SDK packages + the unified main.py) from the musicare_plugin_sdk repository and
 # packages it into the Flutter assets that serious_python runs on the device.
 #
@@ -61,10 +61,13 @@ STAGING_SOURCES=(
   python/runtime/plugin_runtime
   python/runtime/audio/audio_engine.py
   python/runtime/metadata/metadata_engine.py
+  python/runtime/lyrics/lyrics_engine.py
   python/sdk/musicare_plugin_contract
   python/sdk/musicare_plugin_auth
+  python/sdk/musicare_plugin_http
   python/sdk/musicare_audio_plugin_sdk
   python/sdk/musicare_metadata_plugin_sdk
+  python/sdk/musicare_lyrics_plugin_sdk
 )
 for SOURCE in "${STAGING_SOURCES[@]}"; do
   if [ ! -e "$PLATFORM_DIR/$SOURCE" ]; then
@@ -82,14 +85,20 @@ cp "$PLATFORM_DIR/python/runtime/audio/audio_engine.py" \
   build/host_staging/audio_engine.py
 cp "$PLATFORM_DIR/python/runtime/metadata/metadata_engine.py" \
   build/host_staging/metadata_engine.py
-# The domain SDKs import these two at module level: copy them first.
+cp "$PLATFORM_DIR/python/runtime/lyrics/lyrics_engine.py" \
+  build/host_staging/lyrics_engine.py
+# The domain SDKs import the shared packages at module level: copy them first.
 cp -r "$PLATFORM_DIR/python/sdk/musicare_plugin_contract" \
   build/host_staging/
 cp -r "$PLATFORM_DIR/python/sdk/musicare_plugin_auth" \
   build/host_staging/
+cp -r "$PLATFORM_DIR/python/sdk/musicare_plugin_http" \
+  build/host_staging/
 cp -r "$PLATFORM_DIR/python/sdk/musicare_audio_plugin_sdk" \
   build/host_staging/
 cp -r "$PLATFORM_DIR/python/sdk/musicare_metadata_plugin_sdk" \
+  build/host_staging/
+cp -r "$PLATFORM_DIR/python/sdk/musicare_lyrics_plugin_sdk" \
   build/host_staging/
 
 export SERIOUS_PYTHON_SITE_PACKAGES="$ROOT_DIR/build/site-packages"
@@ -112,14 +121,14 @@ dart run serious_python:main package build/host_staging \
 # not the exit code, otherwise an APK without the Python runtime looks valid.
 STAGING_ERRORS=()
 
-MAIN_FILES=(main.py audio_engine.py metadata_engine.py)
+MAIN_FILES=(main.py audio_engine.py metadata_engine.py lyrics_engine.py)
 for FILE in "${MAIN_FILES[@]}"; do
   if [ ! -s "build/python-app/$FILE" ]; then
     STAGING_ERRORS+=("build/python-app/$FILE is missing or empty")
   fi
 done
 
-SDK_DIRS=(musicare_audio_plugin_sdk musicare_metadata_plugin_sdk musicare_plugin_contract musicare_plugin_auth)
+SDK_DIRS=(musicare_audio_plugin_sdk musicare_metadata_plugin_sdk musicare_lyrics_plugin_sdk musicare_plugin_contract musicare_plugin_auth musicare_plugin_http)
 for SDK in "${SDK_DIRS[@]}"; do
   if [ ! -d "build/python-app/$SDK" ] \
     || [ -z "$(ls -A "build/python-app/$SDK" 2>/dev/null)" ]; then

@@ -28,10 +28,24 @@ void main() {
       );
     });
 
+    test('fromString parses lyrics', () {
+      expect(PluginType.fromString('lyrics'), equals(PluginType.lyrics));
+      expect(PluginType.fromString('LYRICS'), equals(PluginType.lyrics));
+    });
+
     test('fromString returns null for unknown or invalid types', () {
       expect(PluginType.fromString(''), isNull);
-      expect(PluginType.fromString('lyrics'), isNull);
       expect(PluginType.fromString('custom_plugin'), isNull);
+    });
+
+    test('lyrics is optional, metadata and audio are required', () {
+      expect(PluginType.metadata.isRequired, isTrue);
+      expect(PluginType.audioSource.isRequired, isTrue);
+      expect(PluginType.lyrics.isRequired, isFalse);
+      expect(PluginType.requiredTypes, [
+        PluginType.metadata,
+        PluginType.audioSource,
+      ]);
     });
   });
 }

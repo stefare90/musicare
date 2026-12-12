@@ -33,7 +33,7 @@ class _PluginSetupPageState extends State<PluginSetupPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final pending = PluginType.values
+    final pending = PluginType.requiredTypes
         .where((type) => !context.watch<PluginSessionCubit>().isLoaded(type))
         .toList();
 
@@ -104,7 +104,7 @@ class _PluginSetupPageState extends State<PluginSetupPage> {
   }
 
   static bool _isReady(PluginSessionState state) =>
-      PluginType.values.every((type) => state.stateOf(type).isLoaded);
+      PluginType.requiredTypes.every((type) => state.stateOf(type).isLoaded);
 
   static bool _isBusy(PluginManagerState state) => PluginType.values.any(
     (type) => state.slot(type).phase == PluginSlotPhase.busy,

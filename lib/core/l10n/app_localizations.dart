@@ -256,6 +256,12 @@ abstract class AppLocalizations {
   /// **'Audio source'**
   String get pluginTypeAudioSource;
 
+  /// No description provided for @pluginTypeLyrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get pluginTypeLyrics;
+
   /// No description provided for @pluginVersionSection.
   ///
   /// In en, this message translates to:
@@ -352,17 +358,23 @@ abstract class AppLocalizations {
   /// **'The plugin is installed but did not start. Reinstall or replace it below.'**
   String get pluginSetupLoadFailedMessage;
 
-  /// No description provided for @pluginSetupMetadataNeeded.
+  /// No description provided for @pluginPurposeMetadata.
   ///
   /// In en, this message translates to:
-  /// **'Needed to browse albums, artists and playlists.'**
-  String get pluginSetupMetadataNeeded;
+  /// **'Browses albums, artists and playlists.'**
+  String get pluginPurposeMetadata;
 
-  /// No description provided for @pluginSetupAudioSourceNeeded.
+  /// No description provided for @pluginPurposeAudioSource.
   ///
   /// In en, this message translates to:
-  /// **'Needed to play tracks.'**
-  String get pluginSetupAudioSourceNeeded;
+  /// **'Plays tracks.'**
+  String get pluginPurposeAudioSource;
+
+  /// No description provided for @pluginPurposeLyrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows lyrics in the player.'**
+  String get pluginPurposeLyrics;
 
   /// No description provided for @pluginSetupDiscoveryHeader.
   ///

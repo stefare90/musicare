@@ -149,6 +149,7 @@ class PluginStorage {
     return switch (type) {
       PluginType.metadata => 'metadata',
       PluginType.audioSource => 'audio_source',
+      PluginType.lyrics => 'lyrics',
     };
   }
 

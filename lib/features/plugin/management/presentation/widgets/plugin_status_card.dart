@@ -78,7 +78,7 @@ class PluginStatusCard extends StatelessWidget {
           ],
           const SizedBox(height: 16),
           Text(
-            _message(l10n, incompatible, failed),
+            _message(context, incompatible, failed),
             textAlign: TextAlign.center,
             style: context.textTheme.bodyMedium,
           ),
@@ -104,17 +104,13 @@ class PluginStatusCard extends StatelessWidget {
   }
 
   String _message(
-    AppLocalizations l10n,
+    BuildContext context,
     bool incompatible,
     bool failed,
   ) {
+    final l10n = context.l10n;
     if (incompatible) return l10n.providerIncompatibleMessage;
     if (failed) return l10n.pluginSetupLoadFailedMessage;
-    return _neededMessage(l10n);
+    return type.purpose(context);
   }
-
-  String _neededMessage(AppLocalizations l10n) => switch (type) {
-    PluginType.metadata => l10n.pluginSetupMetadataNeeded,
-    PluginType.audioSource => l10n.pluginSetupAudioSourceNeeded,
-  };
 }

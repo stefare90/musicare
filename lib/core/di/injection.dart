@@ -25,6 +25,8 @@ import 'package:music_are/features/plugin/metadata/data/repositories/playlist_re
 import 'package:music_are/features/plugin/metadata/data/repositories/search_repository.dart';
 import 'package:music_are/features/plugin/audio_source/data/services/audio_source_plugin_engine.dart';
 import 'package:music_are/features/plugin/audio_source/data/services/audio_source_plugin_lifecycle.dart';
+import 'package:music_are/features/plugin/lyrics/data/services/lyrics_plugin_engine.dart';
+import 'package:music_are/features/plugin/lyrics/data/services/lyrics_plugin_lifecycle.dart';
 import 'package:music_are/features/plugin/catalog/data/services/github_topic_catalog.dart';
 import 'package:music_are/features/plugin/shared/data/services/plugin_catalog.dart';
 import 'package:music_are/features/plugin/management/data/services/plugin_manager.dart';
@@ -40,6 +42,7 @@ import 'package:music_are/features/plugin/metadata/data/services/metadata_plugin
 import 'package:music_are/features/plugin/shared/data/services/plugin_auth_controller.dart';
 import 'package:music_are/features/plugin/shared/presentation/services/plugin_auth_presenter.dart';
 import 'package:musicare_host_sdk/audio.dart';
+import 'package:musicare_host_sdk/lyrics.dart' show LyricsClient;
 import 'package:musicare_runtime_host/musicare_runtime_host.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -86,13 +89,18 @@ RuntimeServices initRuntimeDependencies(
   final audioClient = AudioSourceClient(
     baseUri: Uri.parse('http://127.0.0.1:${ports.portOf(Subsystem.audio)}'),
   );
+  final lyricsClient = LyricsClient(
+    baseUri: Uri.parse('http://127.0.0.1:${ports.portOf(Subsystem.lyrics)}'),
+  );
   final authPresenter = PluginAuthPresenterImpl(navigatorKey: rootNavigatorKey);
 
   final metadataEngine = MetadataPluginEngine(client: metadataClient);
   final audioEngine = AudioSourcePluginEngine(client: audioClient);
+  final lyricsEngine = LyricsPluginEngine(client: lyricsClient);
 
   final metadataLifecycle = MetadataPluginLifecycle(metadataEngine, storage);
   final audioLifecycle = AudioSourcePluginLifecycle(audioEngine, storage);
+  final lyricsLifecycle = LyricsPluginLifecycle(lyricsEngine, storage);
 
   final metadataAuth = PluginAuthController(
     available: () => metadataEngine.hasMetadata,
@@ -121,6 +129,7 @@ RuntimeServices initRuntimeDependencies(
   final registry = PluginRegistry([
     PluginEntry(lifecycle: metadataLifecycle, auth: metadataAuth),
     PluginEntry(lifecycle: audioLifecycle, auth: audioAuth),
+    PluginEntry(lifecycle: lyricsLifecycle),
   ]);
   final catalog = GitHubTopicCatalog(networkService: NetworkService());
   final manager = PluginManager(

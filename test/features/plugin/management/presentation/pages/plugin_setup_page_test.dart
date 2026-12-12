@@ -179,7 +179,7 @@ void main() {
     expect(find.text('Not installed'), findsOneWidget);
     expect(find.text('Metadata'), findsOneWidget);
     expect(
-      find.text('Needed to browse albums, artists and playlists.'),
+      find.text('Browses albums, artists and playlists.'),
       findsOneWidget,
     );
     expect(find.text('Metadata plugins on GitHub'), findsOneWidget);
@@ -199,7 +199,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Audio source'), findsOneWidget);
-    expect(find.text('Needed to play tracks.'), findsOneWidget);
+    expect(find.text('Plays tracks.'), findsOneWidget);
     expect(find.text('Audio source plugins on GitHub'), findsOneWidget);
     expect(find.text('Metadata'), findsNothing);
     expect(find.byType(PluginDiscoveryWidget), findsOneWidget);
@@ -273,7 +273,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Not installed'), findsOneWidget);
-    expect(find.text('Needed to play tracks.'), findsOneWidget);
+    expect(find.text('Plays tracks.'), findsOneWidget);
   });
 
   testWidgets('an installed plugin that did not start says so', (

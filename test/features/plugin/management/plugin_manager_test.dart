@@ -130,10 +130,16 @@ void main() {
     when(
       () => audio.state,
     ).thenReturn(const PluginLifecycleState.notConfigured());
+    final lyrics = MockPluginLifecycle();
+    when(() => lyrics.type).thenReturn(PluginType.lyrics);
+    when(
+      () => lyrics.state,
+    ).thenReturn(const PluginLifecycleState.notConfigured());
     final full = PluginManager(
       registry: PluginRegistry([
         PluginEntry(lifecycle: runtime, auth: auth),
         PluginEntry(lifecycle: audio),
+        PluginEntry(lifecycle: lyrics),
       ]),
       catalog: catalog,
       storage: storage,

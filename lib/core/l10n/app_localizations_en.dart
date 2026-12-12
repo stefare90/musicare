@@ -92,6 +92,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluginTypeAudioSource => 'Audio source';
 
   @override
+  String get pluginTypeLyrics => 'Lyrics';
+
+  @override
   String get pluginVersionSection => 'Version';
 
   @override
@@ -147,11 +150,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The plugin is installed but did not start. Reinstall or replace it below.';
 
   @override
-  String get pluginSetupMetadataNeeded =>
-      'Needed to browse albums, artists and playlists.';
+  String get pluginPurposeMetadata => 'Browses albums, artists and playlists.';
 
   @override
-  String get pluginSetupAudioSourceNeeded => 'Needed to play tracks.';
+  String get pluginPurposeAudioSource => 'Plays tracks.';
+
+  @override
+  String get pluginPurposeLyrics => 'Shows lyrics in the player.';
 
   @override
   String pluginSetupDiscoveryHeader(String type) {

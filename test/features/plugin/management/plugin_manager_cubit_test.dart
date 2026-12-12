@@ -42,6 +42,12 @@ void main() {
     registerTestErrorPresentation();
     manager = MockPluginManager();
     notices = NoticeBus();
+    when(
+      () => manager.snapshot(
+        PluginType.lyrics,
+        fetchCatalog: any(named: 'fetchCatalog'),
+      ),
+    ).thenAnswer((_) async => const PluginSlotData());
     log = AppLog.instance;
     log.clear();
     cubit = PluginManagerCubit(manager, notices);

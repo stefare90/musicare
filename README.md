@@ -95,7 +95,7 @@ MusicAre follows a decoupled, Feature-First Clean Architecture organized into we
    * **Plugin management**: `PluginCatalog` (GitHub releases with a TTL cache), `PluginManager` (install/activation and the active pointer), `PluginRegistry` (capabilities per plugin type), `PluginStorage` (versioned plugin store: layout and pruning), `PluginRuntimeBoot` (starts or attaches to the plugin runtime and prepares the store before the boot) and `PluginAuthPresenterImpl` (host-side login form) with `PluginAuthController` (the single auth implementation, one instance per plugin type).
 4. **Services & infrastructure** (`lib/core/`): `PreferencesService`, `NetworkService`, `NoticeBus` (global UI notices) and `AppInitializer`. GetIt holds **only** what feature code resolves (cubits, repositories, facets, infrastructure); the rest of the graph (engines, lifecycles, `PluginAuthController`s, registry, runtime boot, manager, player service, listening tracker) is built once in `injection.dart` and passed to / returned by `initCoreDependencies` / `initRuntimeDependencies`, so `AppInitializer` states its dependencies in the call instead of looking them up.
    * **Error presentation**: `NoticeBus` + `NoticeListener` (the single snackbar renderer) live in `core/notice/`. Every domain ships an `ErrorTable` (`MetadataErrorTable`, `AudioErrorTable`, `RuntimeErrorTable`, `PluginErrorTable`, `UpdateErrorTable`) that maps its own `sealed` exceptions to localized texts and, where needed, an action; `appErrorPresentation` (`core/errors/app_error_presentation.dart`) composes the tables once for both DI and the startup screen, unwraps rethrown errors and falls back to the generic message.
-5. **Plugin Subsystems**: a single `serious_python` process hosts the metadata and audio-source Flask apps on two ephemeral ports; each daemon loads its plugin `.zip` at runtime and speaks JSON over loopback.
+5. **Plugin Subsystems**: a single `serious_python` process hosts the metadata, audio-source and (optional) lyrics Flask apps on separate ephemeral ports; each daemon loads its plugin `.zip` at runtime and speaks JSON over loopback.
 
 The two data paths meet only in the UI. **Content** (home, search, details, library) flows page → cubit → repository → `MetadataPluginEngine`. **Playback** flows `PlayerCubit` → `AudioPlayerService` → `AudioStreamResolver` → `AudioSourcePluginEngine` (two-tier JIT: `searchCandidates`, then `resolveStream` on demand), with audio output through `AudioPlayerDriver` (`just_audio`) and the notification/lock-screen session through `MusicAreAudioHandler` (`audio_service`).
 
@@ -178,7 +178,7 @@ lib/
 * **Android Target**: Android SDK / NDK configured (for mobile deployments)
 
 ### 2. SeriousPython Staging Setup
-MusicAre embeds a single Python host runtime (two Flask daemons — metadata and audio source — on separate ephemeral ports) from the `musicare_plugin_sdk` platform repository. Before running the app for the first time, you **must** stage the Python runtime.
+MusicAre embeds a single Python host runtime (three Flask daemons — metadata, audio source and lyrics — on separate ephemeral ports) from the `musicare_plugin_sdk` platform repository. Before running the app for the first time, you **must** stage the Python runtime.
 
 Fetch the Dart dependencies:
 ```bash

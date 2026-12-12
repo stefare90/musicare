@@ -26,9 +26,11 @@ void main() {
   PluginManagerState stateWith({
     PluginSlotState? metadata,
     PluginSlotState? audioSource,
+    PluginSlotState? lyrics,
   }) => PluginManagerState({
     PluginType.metadata: metadata ?? const PluginSlotState(),
     PluginType.audioSource: audioSource ?? const PluginSlotState(),
+    PluginType.lyrics: lyrics ?? const PluginSlotState(),
   });
 
   test('no update pending yields no type', () {
@@ -53,7 +55,7 @@ void main() {
     expect(state.updatableTypes, [PluginType.metadata]);
   });
 
-  test('both slots updatable are listed in type order', () {
+  test('all updatable slots are listed in type order', () {
     final state = stateWith(
       metadata: PluginSlotState(
         installed: installed,
@@ -61,6 +63,11 @@ void main() {
         updateAvailable: true,
       ),
       audioSource: PluginSlotState(
+        installed: installed,
+        remote: remote,
+        updateAvailable: true,
+      ),
+      lyrics: PluginSlotState(
         installed: installed,
         remote: remote,
         updateAvailable: true,
