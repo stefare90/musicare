@@ -37,7 +37,8 @@ Legend: ✅ implemented · ⬜ to do (feature, fix or idea)
 ✅ Multi-candidate stream resolution with automatic fallback on expired streams or 403 responses.
 ✅ Skips to the next track when a track cannot be resolved (definitive errors only), still reporting the failure; transient errors keep the current track.
 ✅ Mini-player, full player, reorderable queue sheet and live candidate switching.
-⬜ Download and lyrics.
+✅ Lyrics: optional `lyrics` plugin type, full-height page with a floating centered track pill under the AppBar and a floating translation pill overlay at the bottom right when the plugin supports translation; synchronized lines (current line highlighted from the player position, auto-scroll, tap to seek), plain-text fallback, instrumental/empty states and on-demand translation (`lib/features/lyrics/`).
+⬜ Download.
 ✅ "Play Next", "Add to queue", "Save to favorites" and "Share" wired in the track options bottom sheet (with the real saved state and optimistic rollback).
 ✅ "Start radio" from the track sheet replaces the queue with the seed plus its provider batch, and the queue keeps extending from the last played track when it ends ("Infinite music", chained and de-duplicated, switch on by default, signed-in only).
 ✅ Queue auto-extends from partially loaded lists (playlist, album, artist top tracks, liked): background fill with loading/error states in the queue sheet.
@@ -53,7 +54,7 @@ Legend: ✅ implemented · ⬜ to do (feature, fix or idea)
 ⬜ Downloads: browse and manage local tracks and downloaded collections, account-free (entry point only, empty until the local storage subsystem lands).
 
 ## ⚙️ Settings (`lib/features/settings/`)
-✅ Settings hub with a Plugins section: the active metadata and audio-source plugins with their versions, update/incompatibility status, a per-plugin detail page (version, a repository link from the manifest under the description, actions and, when the plugin exposes authentication, the account).
+✅ Settings hub with a Plugins section: the active metadata and audio-source plugins with their versions, update/incompatibility status, a per-plugin detail page (version, a repository link from the manifest under the description, actions and, when the plugin exposes authentication, the account); uninstalled plugins are installed from their detail page, and the lyrics slot is optional.
 ✅ Appearance: theme (system/light/dark), accent color, absolute-black (AMOLED) toggle, persisted across launches.
 ✅ Playback: infinite music switch (on by default, persisted).
 ✅ Language: application language selector (English only for now), persisted.
@@ -65,19 +66,19 @@ Legend: ✅ implemented · ⬜ to do (feature, fix or idea)
 ⬜ Uninstall a plugin without replacing it.
 
 ## 🧙 Onboarding (`lib/features/onboarding/`)
-✅ Step wizard: intro, metadata provider install, audio source provider install, landing on Home once both are ready.
+✅ Step wizard: intro, metadata provider install, audio source provider install and an optional, skippable lyrics provider step, landing on Home once both required slots are ready.
 
 ## 🔌 Plugin system (`lib/features/plugin/{shared,catalog,management,metadata}` + host adapters)
 ✅ Community plugin catalog backed by GitHub releases, with an in-memory 6-hour TTL, an explicit reload that bypasses it, and a dedicated error when GitHub rate-limits the catalog.
 ✅ Versioned plugin store (`plugins/<type>/<id>/plugin_version_<versionDir>` plus a `data/` dir per plugin): each version is extracted into a fresh, immutable path, a switch only moves the active pointer, `auth.json` stays per plugin, an id with no active version is removed entirely, and retired versions are pruned before the interpreter boots while `data/` and pre-prefix dirs are left alone.
 ✅ Plugin management slots per type: installed/remote manifests, update availability, incompatibility, and update/reinstall/replace flows (replacement logs out and removes only the old code, leaving plugin data untouched, and clears the queue plus the saved index because track ids belong to the provider).
-✅ Unified setup page for missing or incompatible metadata and audio-source plugins, reached from the bootstrap and settling every pending slot in one pass.
+✅ Unified setup page for missing or incompatible metadata and audio-source plugins, reached from the bootstrap and settling every pending slot in one pass (lyrics is optional and never blocks readiness).
 ✅ Metadata plugin engine over the Python wire protocol (`musicare_host_sdk`, `metadata.dart`), with SemVer compatibility checks and per-plugin persistence.
 ✅ Host-side login form for any plugin type that exposes authentication (`PluginAuthPresenterImpl`), rendering the plugin-provided title, message and per-field help link; browser-based auth opens in the system browser (`url_launcher`).
 ✅ In-app sign-in/sign-out under Settings → Plugins (per-plugin account), with contextual sign-in prompts when a request needs authentication (rendered as a normal state, not an error) and the affected surfaces refreshing on auth change.
 
 ## 🐍 Audio source subsystem (`lib/features/plugin/audio_source/`, `tool/stage_python.sh`)
-✅ Embedded CPython daemon (`serious_python`) hosting both subsystems as two Flask apps on separate ephemeral ports, with hot plugin loading.
+✅ Embedded CPython daemon (`serious_python`) hosting the metadata, audio-source and lyrics subsystems as three Flask apps on separate ephemeral ports, with hot plugin loading.
 ✅ Audio source plugin engine over the wire protocol (`musicare_host_sdk`, `audio.dart`), with candidate search and just-in-time stream resolution.
 ✅ Reproducible staging script with explicit artifact verification.
 ✅ Verified on Android 15 hardware (Moto G84).
