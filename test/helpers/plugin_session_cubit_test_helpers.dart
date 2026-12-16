@@ -10,6 +10,7 @@ class TestPluginSessionCubit extends SafeCubit<PluginSessionState>
   TestPluginSessionCubit({
     PluginLifecycleState? metadata,
     PluginLifecycleState? audioSource,
+    PluginLifecycleState? lyrics,
     Map<PluginType, PluginAuthState>? authStates,
   }) : super(
          PluginSessionState(
@@ -18,6 +19,8 @@ class TestPluginSessionCubit extends SafeCubit<PluginSessionState>
                  metadata ?? const PluginLifecycleState.notConfigured(),
              PluginType.audioSource:
                  audioSource ?? const PluginLifecycleState.notConfigured(),
+             PluginType.lyrics:
+                 lyrics ?? const PluginLifecycleState.notConfigured(),
            },
            authStates:
                authStates ??
@@ -76,10 +79,12 @@ class TestPluginSessionCubit extends SafeCubit<PluginSessionState>
 TestPluginSessionCubit buildTestPluginSessionCubit({
   PluginLifecycleState? metadata,
   PluginLifecycleState? audioSource,
+  PluginLifecycleState? lyrics,
   Map<PluginType, PluginAuthState>? authStates,
 }) => TestPluginSessionCubit(
   metadata: metadata,
   audioSource: audioSource,
+  lyrics: lyrics,
   authStates: authStates,
 );
 

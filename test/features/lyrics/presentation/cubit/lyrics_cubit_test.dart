@@ -119,9 +119,8 @@ void main() {
     final cubit = await loaded(syncedLyrics);
 
     expect(cubit.state.status, LyricsStatus.data);
-    expect(cubit.state.synced, isTrue);
     expect(cubit.state.lyrics, syncedLyrics);
-    expect(cubit.state.displayedLyrics, syncedLyrics);
+    expect(cubit.state.lyrics!.syncedLines, isNotEmpty);
     expect(cubit.state.targetLanguage, 'en');
     expect(cubit.state.languages, ['en', 'it']);
     verify(() => repository.getLyrics(query)).called(1);
@@ -133,8 +132,8 @@ void main() {
     final cubit = await loaded(plainLyrics);
 
     expect(cubit.state.status, LyricsStatus.data);
-    expect(cubit.state.synced, isFalse);
-    expect(cubit.state.displayedLyrics, plainLyrics);
+    expect(cubit.state.lyrics, plainLyrics);
+    expect(cubit.state.lyrics!.syncedLines, isEmpty);
 
     await cubit.close();
   });
@@ -193,7 +192,7 @@ void main() {
     await cubit.close();
   });
 
-  test('caches one fetch per track inside the sheet', () async {
+  test('caches one fetch per track inside the page', () async {
     when(
       () => repository.getLyrics(any()),
     ).thenAnswer((_) async => syncedLyrics);
@@ -241,16 +240,56 @@ void main() {
     await pumpEventQueue();
 
     expect(cubit.state.translation, translatedLyrics);
-    expect(cubit.state.showingTranslation, isTrue);
-    expect(cubit.state.displayedLyrics, translatedLyrics);
+    expect(cubit.state.translationEnabled, isTrue);
 
     await cubit.setTranslationEnabled(false);
-    expect(cubit.state.showingTranslation, isFalse);
-    expect(cubit.state.displayedLyrics, syncedLyrics);
+    expect(cubit.state.translationEnabled, isFalse);
+    expect(cubit.state.lyrics, syncedLyrics);
 
     await cubit.setTranslationEnabled(true);
-    expect(cubit.state.showingTranslation, isTrue);
+    expect(cubit.state.translationEnabled, isTrue);
     verify(() => repository.translate(syncedLyrics, 'en')).called(1);
+
+    await cubit.close();
+  });
+
+  test('hides a translation identical to the original synced lyrics', () async {
+    when(() => preferences.getLyricsTranslationEnabled()).thenReturn(true);
+    when(
+      () => repository.getLyrics(any()),
+    ).thenAnswer((_) async => syncedLyrics);
+    when(
+      () => repository.translate(any(), any()),
+    ).thenAnswer((_) async => syncedLyrics);
+    final cubit = build();
+
+    await cubit.load(track('t1'));
+    await pumpEventQueue();
+
+    expect(cubit.state.translationEnabled, isTrue);
+    expect(cubit.state.translation, isNull);
+    expect(cubit.state.translationError, isNull);
+    verify(() => repository.translate(syncedLyrics, 'en')).called(1);
+
+    await cubit.close();
+  });
+
+  test('hides a translation identical to the original plain lyrics', () async {
+    when(() => preferences.getLyricsTranslationEnabled()).thenReturn(true);
+    when(
+      () => repository.getLyrics(any()),
+    ).thenAnswer((_) async => plainLyrics);
+    when(
+      () => repository.translate(any(), any()),
+    ).thenAnswer((_) async => plainLyrics);
+    final cubit = build();
+
+    await cubit.load(track('t1'));
+    await pumpEventQueue();
+
+    expect(cubit.state.translationEnabled, isTrue);
+    expect(cubit.state.translation, isNull);
+    expect(cubit.state.translationError, isNull);
 
     await cubit.close();
   });
@@ -271,7 +310,9 @@ void main() {
 
     expect(cubit.state.status, LyricsStatus.data);
     expect(cubit.state.translationError, isNotNull);
-    expect(cubit.state.displayedLyrics, syncedLyrics);
+    expect(cubit.state.translationEnabled, isFalse);
+    expect(cubit.state.translation, isNull);
+    expect(cubit.state.lyrics, syncedLyrics);
     expect(log.snapshot().last.level, AppLogLevel.warn);
 
     when(
@@ -280,7 +321,8 @@ void main() {
     await cubit.retryTranslation();
 
     expect(cubit.state.translationError, isNull);
-    expect(cubit.state.displayedLyrics, translatedLyrics);
+    expect(cubit.state.translation, translatedLyrics);
+    expect(cubit.state.translationEnabled, isTrue);
 
     await cubit.close();
   });

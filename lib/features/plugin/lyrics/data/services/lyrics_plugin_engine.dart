@@ -21,7 +21,6 @@ class LyricsPluginEngine {
   final LyricsClient _client;
   ILyrics? _lyrics;
   PluginManifest? _activeManifest;
-  String? _activePluginDir;
 
   ILyrics get lyrics {
     final plugin = _lyrics;
@@ -34,8 +33,6 @@ class LyricsPluginEngine {
   bool get hasLyrics => _lyrics != null;
   int get activePort => _client.baseUri.port;
   PluginManifest? get activeManifest => _activeManifest;
-  String? get activePluginId => _activeManifest?.id;
-  String? get activePluginDir => _activePluginDir;
 
   bool isCompatible(PluginManifest manifest) {
     try {
@@ -61,7 +58,6 @@ class LyricsPluginEngine {
     checkManifest(manifest);
     await _client.loadPlugin(codeDir: codeDir, dataDir: dataDir);
     _lyrics = LyricsAdapter(_client);
-    _activePluginDir = codeDir;
     _activeManifest = manifest;
   }
 
@@ -75,7 +71,6 @@ class LyricsPluginEngine {
   Future<void> terminate() async {
     _lyrics = null;
     _activeManifest = null;
-    _activePluginDir = null;
   }
 
   void checkManifest(PluginManifest manifest) {

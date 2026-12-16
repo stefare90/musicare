@@ -5,6 +5,7 @@ import 'package:music_are/core/notice/notice_bus.dart';
 import 'package:music_are/core/errors/app_error_presentation.dart';
 import 'package:music_are/core/router/app_router.dart';
 import 'package:music_are/core/services/network_service.dart';
+import 'package:music_are/core/services/screen_awake.dart';
 import 'package:music_are/core/services/preferences_service.dart';
 import 'package:music_are/core/theme/presentation/cubit/theme_cubit.dart';
 import 'package:music_are/features/listening/data/services/listening_tracker.dart';
@@ -64,7 +65,13 @@ Future<CoreServices> initCoreDependencies() async {
   final preferences = PreferencesService(sharedPreferences);
   final storage = PluginStorage();
   final boot = PluginRuntimeBoot(
-    host: RuntimeHost(),
+    host: RuntimeHost(
+      subsystems: const {
+        Subsystem.audio,
+        Subsystem.metadata,
+        Subsystem.lyrics,
+      },
+    ),
     preferences: preferences,
     storage: storage,
   );
@@ -72,6 +79,7 @@ Future<CoreServices> initCoreDependencies() async {
   sl.registerLazySingleton<NoticeBus>(() => NoticeBus());
   sl.registerSingleton<ErrorPresentation>(appErrorPresentation);
   sl.registerSingleton<PreferencesService>(preferences);
+  sl.registerLazySingleton<ScreenAwake>(() => const WakelockScreenAwake());
   sl.registerLazySingleton<ThemeCubit>(() => ThemeCubit(preferences));
 
   return (boot: boot, storage: storage);
@@ -117,7 +125,7 @@ RuntimeServices initRuntimeDependencies(
   );
   final audioAuth = PluginAuthController(
     available: () => audioEngine.isRunning,
-    activePluginId: () => audioEngine.activePluginId,
+    activePluginId: () => audioEngine.activeManifest?.id,
     flow: AuthFlow(
       caller: audioClient,
       presenter: authPresenter,

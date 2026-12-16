@@ -17,8 +17,6 @@ class LyricsState {
   final String? trackId;
   final Lyrics? lyrics;
   final Object? error;
-  final bool synced;
-  final String appLanguage;
   final List<String> languages;
   final String targetLanguage;
   final bool translationEnabled;
@@ -28,12 +26,10 @@ class LyricsState {
 
   const LyricsState({
     required this.status,
-    required this.appLanguage,
     required this.targetLanguage,
     this.trackId,
     this.lyrics,
     this.error,
-    this.synced = false,
     this.languages = const [],
     this.translationEnabled = false,
     this.translation,
@@ -43,17 +39,11 @@ class LyricsState {
 
   bool get canTranslate => languages.isNotEmpty;
 
-  bool get showingTranslation => translationEnabled && translation != null;
-
-  Lyrics? get displayedLyrics => showingTranslation ? translation : lyrics;
-
   LyricsState copyWith({
     LyricsStatus? status,
     Object? trackId = _unset,
     Object? lyrics = _unset,
     Object? error = _unset,
-    bool? synced,
-    String? appLanguage,
     List<String>? languages,
     String? targetLanguage,
     bool? translationEnabled,
@@ -63,12 +53,10 @@ class LyricsState {
   }) {
     return LyricsState(
       status: status ?? this.status,
-      appLanguage: appLanguage ?? this.appLanguage,
       targetLanguage: targetLanguage ?? this.targetLanguage,
       trackId: identical(trackId, _unset) ? this.trackId : trackId as String?,
       lyrics: identical(lyrics, _unset) ? this.lyrics : lyrics as Lyrics?,
       error: identical(error, _unset) ? this.error : error,
-      synced: synced ?? this.synced,
       languages: languages ?? this.languages,
       translationEnabled: translationEnabled ?? this.translationEnabled,
       translation: identical(translation, _unset)

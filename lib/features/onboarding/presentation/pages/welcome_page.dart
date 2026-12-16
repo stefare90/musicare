@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:music_are/core/l10n/l10n_extension.dart';
+import 'package:music_are/core/router/app_routes.dart';
 import 'package:music_are/core/widgets/dialogs.dart';
 import 'package:music_are/features/onboarding/presentation/pages/welcome_audio_source_page.dart';
 import 'package:music_are/features/onboarding/presentation/pages/welcome_intro_page.dart';
+import 'package:music_are/features/onboarding/presentation/pages/welcome_lyrics_page.dart';
 import 'package:music_are/features/onboarding/presentation/pages/welcome_metadata_page.dart';
 import 'package:music_are/features/onboarding/presentation/widgets/onboarding_dots_indicator.dart';
 import 'package:music_are/features/plugin/shared/presentation/cubit/plugin_session_cubit.dart';
@@ -25,8 +27,7 @@ class _WelcomePageState extends State<WelcomePage> {
   @override
   void initState() {
     super.initState();
-    _currentPage = 0;
-    _pageController = PageController(initialPage: 0);
+    _pageController = PageController();
   }
 
   @override
@@ -47,9 +48,8 @@ class _WelcomePageState extends State<WelcomePage> {
 
   void _checkAndNavigateToHome(BuildContext context) {
     final plugins = context.read<PluginSessionCubit>();
-    if (plugins.isLoaded(PluginType.metadata) &&
-        plugins.isLoaded(PluginType.audioSource)) {
-      context.go('/');
+    if (PluginType.requiredTypes.every(plugins.isLoaded)) {
+      context.go(AppRoutes.home);
     }
   }
 
@@ -122,12 +122,18 @@ class _WelcomePageState extends State<WelcomePage> {
                       WelcomeIntroPage(onSelectMetadataTap: () => _goToPage(1)),
                       WelcomeMetadataPage(onContinueTap: () => _goToPage(2)),
                       WelcomeAudioSourcePage(
+                        onContinueTap: () => _goToPage(3),
+                      ),
+                      WelcomeLyricsPage(
                         onFinishTap: () => _checkAndNavigateToHome(context),
                       ),
                     ],
                   ),
                 ),
-                OnboardingDotsIndicator(currentPage: _currentPage),
+                OnboardingDotsIndicator(
+                  currentPage: _currentPage,
+                  totalDots: 4,
+                ),
               ],
             ),
           ),

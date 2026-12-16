@@ -12,7 +12,6 @@ class AudioSourcePluginEngine {
   final AudioSourceClient _client;
   IAudioSourcePlugin? _audioSourcePlugin;
   PluginManifest? _activeManifest;
-  String? _activePluginDir;
 
   AudioSourcePluginEngine({required this._client});
 
@@ -26,8 +25,6 @@ class AudioSourcePluginEngine {
 
   int? get activePort => _client.baseUri.port;
   PluginManifest? get activeManifest => _activeManifest;
-  String? get activePluginId => _activeManifest?.id;
-  String? get activePluginDir => _activePluginDir;
   bool get isRunning => _audioSourcePlugin != null;
 
   bool isCompatible(PluginManifest manifest) {
@@ -54,7 +51,6 @@ class AudioSourcePluginEngine {
     checkManifest(manifest);
     await _client.loadPlugin(codeDir: codeDir, dataDir: dataDir);
     _audioSourcePlugin = AudioSourcePluginAdapter(caller: _client);
-    _activePluginDir = codeDir;
     _activeManifest = manifest;
   }
 
@@ -76,7 +72,6 @@ class AudioSourcePluginEngine {
   Future<void> terminate() async {
     _audioSourcePlugin = null;
     _activeManifest = null;
-    _activePluginDir = null;
   }
 
   void checkManifest(PluginManifest manifest) {

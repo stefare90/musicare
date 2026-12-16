@@ -90,7 +90,7 @@ void main() {
     );
   }
 
-  group('WelcomePage 3-Page Flow Tests', () {
+  group('WelcomePage 4-Page Flow Tests', () {
     testWidgets('renders Page 0 (Intro) and advances to Page 1 on button tap', (
       tester,
     ) async {
@@ -172,7 +172,7 @@ void main() {
     });
 
     testWidgets(
-      'shows finish setup button on Page 2 and navigates to / on tap',
+      'shows the optional lyrics step and finishes from it',
       (tester) async {
         pluginCubit.setState(
           PluginType.metadata,
@@ -208,6 +208,12 @@ void main() {
         await tester.tap(find.text('Continue to Audio Source'));
         await tester.pumpAndSettle();
 
+        expect(find.text('Continue to Lyrics'), findsOneWidget);
+
+        await tester.tap(find.text('Continue to Lyrics'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Lyrics (optional)'), findsOneWidget);
         expect(find.text('Finish Setup'), findsOneWidget);
 
         await tester.tap(find.text('Finish Setup'));

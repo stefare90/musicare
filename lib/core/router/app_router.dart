@@ -8,6 +8,7 @@ import 'package:music_are/features/details/playlist/presentation/pages/playlist_
 import 'package:music_are/features/home/presentation/pages/home_page.dart';
 import 'package:music_are/features/library/presentation/pages/downloads_page.dart';
 import 'package:music_are/features/library/presentation/pages/library_page.dart';
+import 'package:music_are/features/lyrics/presentation/pages/lyrics_page.dart';
 import 'package:music_are/features/library/presentation/pages/liked_tracks_page.dart';
 import 'package:music_are/features/onboarding/presentation/pages/welcome_page.dart';
 import 'package:music_are/features/plugin/management/presentation/pages/plugin_setup_page.dart';
@@ -59,6 +60,10 @@ GoRouter createRouter({required String initialLocation}) {
       GoRoute(
         path: AppRoutes.pluginSetup,
         builder: (context, state) => const PluginSetupPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.lyrics,
+        builder: (context, state) => const LyricsPage(),
       ),
       GoRoute(
         path: AppRoutes.settings,

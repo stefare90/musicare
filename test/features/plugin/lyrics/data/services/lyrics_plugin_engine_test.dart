@@ -98,7 +98,6 @@ void main() {
       await engine.loadFromDisk(codeDir: dir, dataDir: '${tempDir.path}/data');
 
       expect(engine.hasLyrics, isTrue);
-      expect(engine.activePluginId, 'org.musicare.lyrics.test');
       expect(engine.activePort, 9767);
       expect(engine.activeManifest?.name, 'LRCLIB Lyrics');
       expect(client.loadedCodeDir, dir);
@@ -203,7 +202,6 @@ void main() {
 
       expect(engine.hasLyrics, isFalse);
       expect(engine.activeManifest, isNull);
-      expect(engine.activePluginDir, isNull);
     });
   });
 }

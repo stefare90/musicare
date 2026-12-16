@@ -10,9 +10,9 @@ import 'package:music_are/features/plugin/shared/data/models/plugin_type.dart';
 import 'package:music_are/features/plugin/shared/data/capabilities/plugin_lifecycle.dart';
 
 class WelcomeAudioSourcePage extends StatelessWidget {
-  final VoidCallback onFinishTap;
+  final VoidCallback onContinueTap;
 
-  const WelcomeAudioSourcePage({super.key, required this.onFinishTap});
+  const WelcomeAudioSourcePage({super.key, required this.onContinueTap});
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +28,9 @@ class WelcomeAudioSourcePage extends StatelessWidget {
           icon: Icons.graphic_eq_rounded,
           bottomAction: plugin.status == PluginLifecycleStatus.loaded
               ? OnboardingBottomActionButton(
-                  label: context.l10n.finishSetup,
-                  icon: Icons.check_rounded,
-                  onPressed: onFinishTap,
+                  label: context.l10n.continueToLyrics,
+                  icon: Icons.arrow_forward_rounded,
+                  onPressed: onContinueTap,
                 )
               : null,
           child: PluginDiscoveryWidget(

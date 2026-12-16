@@ -142,6 +142,7 @@ class _ShellPageState extends State<ShellPage>
 
     return BackButtonListener(
       onBackButtonPressed: () async {
+        if (ModalRoute.of(context)?.isCurrent == false) return false;
         if (_panelController.value > 0.0) {
           _collapse();
           return true;

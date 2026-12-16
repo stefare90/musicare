@@ -85,7 +85,7 @@ void main() {
       await engine.loadFromDisk(codeDir: dir, dataDir: '${tempDir.path}/data');
 
       expect(engine.isRunning, isTrue);
-      expect(engine.activePluginId, 'org.musicare.audiosource.youtube');
+      expect(engine.activeManifest?.id, 'org.musicare.audiosource.youtube');
       expect(engine.activePort, 8765);
       expect(engine.activeManifest?.name, 'YouTube Audio Source');
       expect(client.loadedCodeDir, dir);
@@ -164,7 +164,6 @@ void main() {
 
       expect(engine.isRunning, isFalse);
       expect(engine.activeManifest, isNull);
-      expect(engine.activePluginDir, isNull);
     });
   });
 }

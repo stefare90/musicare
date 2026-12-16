@@ -71,7 +71,13 @@ void main() {
     return GoRouter(
       initialLocation: '/',
       routes: [
-        StatefulShellRoute.indexedStack(
+        GoRoute(
+        path: '/lyrics',
+        builder: (context, state) => const Scaffold(
+          body: Center(child: Text('Lyrics Screen Content')),
+        ),
+      ),
+      StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) {
             final media = MediaQuery.of(context);
             return MediaQuery(
@@ -140,7 +146,10 @@ void main() {
     );
   }
 
-  Widget buildTestableWidget({double keyboardHeight = 0}) {
+  Widget buildTestableWidget({
+    double keyboardHeight = 0,
+    GoRouter? router,
+  }) {
     final engine = MockPluginEngine();
     when(() => engine.hasMetadata).thenReturn(false);
     return MultiBlocProvider(
@@ -155,7 +164,7 @@ void main() {
       child: MaterialApp.router(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: createTestRouter(keyboardHeight: keyboardHeight),
+        routerConfig: router ?? createTestRouter(keyboardHeight: keyboardHeight),
       ),
     );
   }
@@ -385,6 +394,34 @@ void main() {
         expect(find.text('Home Screen Content'), findsOneWidget);
       },
     );
+    testWidgets(
+      'system back pops a root route above the shell without collapsing the player',
+      (tester) async {
+        when(() => mockPlayerCubit.state).thenReturn(
+          PlayerState(queue: QueueState(tracks: [testTrack])),
+        );
+        final router = createTestRouter();
+
+        await tester.pumpWidget(buildTestableWidget(router: router));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byType(MiniPlayer));
+        await tester.pumpAndSettle();
+        expect(find.byType(FullPlayerPage), findsOneWidget);
+
+        unawaited(router.push('/lyrics'));
+        await tester.pumpAndSettle();
+        expect(find.text('Lyrics Screen Content'), findsOneWidget);
+
+        final backHandled = await tester.binding.handlePopRoute();
+        expect(backHandled, isTrue);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Lyrics Screen Content'), findsNothing);
+        expect(find.byType(FullPlayerPage), findsOneWidget);
+      },
+    );
+
     testWidgets(
       'expanding the player dismisses the search keyboard, and a modal opened '
       'from the player does not restore it',

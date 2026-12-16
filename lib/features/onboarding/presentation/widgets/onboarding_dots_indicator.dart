@@ -8,7 +8,7 @@ class OnboardingDotsIndicator extends StatelessWidget {
   const OnboardingDotsIndicator({
     super.key,
     required this.currentPage,
-    this.totalDots = 3,
+    required this.totalDots,
   });
 
   @override

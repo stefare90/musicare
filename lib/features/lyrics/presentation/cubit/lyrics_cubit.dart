@@ -19,7 +19,6 @@ class LyricsCubit extends SafeCubit<LyricsState> {
        super(
          LyricsState(
            status: LyricsStatus.loading,
-           appLanguage: appLanguage,
            targetLanguage: appLanguage,
            translationEnabled: _preferences.getLyricsTranslationEnabled(),
          ),
@@ -118,7 +117,6 @@ class LyricsCubit extends SafeCubit<LyricsState> {
       languages: languages,
       targetLanguage: target,
       lyrics: lyrics,
-      synced: lyrics.syncedLines.isNotEmpty,
     );
 
     if (state.translationEnabled && state.status == LyricsStatus.data) {
@@ -133,7 +131,7 @@ class LyricsCubit extends SafeCubit<LyricsState> {
       state.copyWith(
         translationEnabled: enabled,
         translationLoading: false,
-        translationError: enabled ? state.translationError : null,
+        translationError: null,
       ),
     );
     if (enabled) await _translate();
@@ -168,7 +166,13 @@ class LyricsCubit extends SafeCubit<LyricsState> {
     await load(track, force: true);
   }
 
-  Future<void> retryTranslation() => _translate(force: true);
+  Future<void> retryTranslation() async {
+    if (!state.translationEnabled) {
+      await setTranslationEnabled(true);
+      return;
+    }
+    await _translate(force: true);
+  }
 
   void _emitState({
     required LyricsStatus status,
@@ -176,22 +180,38 @@ class LyricsCubit extends SafeCubit<LyricsState> {
     required List<String> languages,
     required String targetLanguage,
     Lyrics? lyrics,
-    bool synced = false,
     Object? error,
   }) {
     emit(
       LyricsState(
         status: status,
-        appLanguage: _appLanguage,
         targetLanguage: targetLanguage,
         trackId: trackId,
         lyrics: lyrics,
         error: error,
-        synced: synced,
         languages: languages,
         translationEnabled: state.translationEnabled,
       ),
     );
+  }
+
+  bool _sameTranslation(Lyrics original, Lyrics translated) {
+    if (original.syncedLines.isNotEmpty) {
+      if (translated.syncedLines.length != original.syncedLines.length) {
+        return false;
+      }
+      for (var i = 0; i < original.syncedLines.length; i++) {
+        final source = original.syncedLines[i];
+        final result = translated.syncedLines[i];
+        if (source.timeMs != result.timeMs ||
+            source.text.trim() != result.text.trim()) {
+          return false;
+        }
+      }
+      return true;
+    }
+    final source = original.plainText.trim();
+    return source.isNotEmpty && source == translated.plainText.trim();
   }
 
   LyricsStatus _statusOf(Lyrics lyrics) {
@@ -252,7 +272,7 @@ class LyricsCubit extends SafeCubit<LyricsState> {
     if (cached != null) {
       emit(
         current.copyWith(
-          translation: cached,
+          translation: _sameTranslation(original, cached) ? null : cached,
           translationLoading: false,
           translationError: null,
         ),
@@ -281,7 +301,9 @@ class LyricsCubit extends SafeCubit<LyricsState> {
       }
       emit(
         latest.copyWith(
-          translation: translated,
+          translation: _sameTranslation(original, translated)
+              ? null
+              : translated,
           translationLoading: false,
           translationError: null,
         ),
@@ -297,7 +319,12 @@ class LyricsCubit extends SafeCubit<LyricsState> {
       final latest = state;
       if (latest.trackId != trackId || latest.targetLanguage != target) return;
       emit(
-        latest.copyWith(translationLoading: false, translationError: error),
+        latest.copyWith(
+          translationEnabled: false,
+          translation: null,
+          translationLoading: false,
+          translationError: error,
+        ),
       );
     }
   }

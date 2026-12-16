@@ -177,6 +177,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.3"
+  dbus:
+    dependency: transitive
+    description:
+      name: dbus
+      sha256: fe6b46eae35441227e9e750656d06a4f40c230fe96e4390da7d7ebc69a60f0b3
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.8.1"
   fake_async:
     dependency: transitive
     description:
@@ -429,6 +437,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.0"
+  locale_names:
+    dependency: "direct main"
+    description:
+      name: locale_names
+      sha256: "7a89ca54072f4f13d0f5df5a9ba69337554bf2fd057d1dd2a238898f3f159374"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.1"
   logging:
     dependency: transitive
     description:
@@ -611,10 +627,10 @@ packages:
     dependency: transitive
     description:
       name: petitparser
-      sha256: "07c8f0b1913bcde1ff0d26e57ace2f3012ccbf2b204e070290dad3bb22797646"
+      sha256: "2f1564aadb14215e478563b5406cb80729d022158c01dc50c96013c2f7eb4790"
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.0"
+    version: "7.1.0"
   platform:
     dependency: transitive
     description:
@@ -675,50 +691,50 @@ packages:
     dependency: "direct main"
     description:
       name: serious_python
-      sha256: "79843ee277d8fda3a941111ef37831efde24f8c02c66616e70b538a6206a0e2b"
+      sha256: "592fedd15475c45ec492c8e17f7be41176e16b5f250e29447f20100643fc4ffa"
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.0"
+    version: "6.1.4"
   serious_python_android:
     dependency: transitive
     description:
       name: serious_python_android
-      sha256: "35e0f4256a62931fad53e98f82e3fbc3ec0715384ca375ee4eff4498539b71c8"
+      sha256: fddbb57ba0cc95f05720d23138e35ec5ab618bbd79dac6d00b0820d368d3288b
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.0"
+    version: "6.1.4"
   serious_python_darwin:
     dependency: transitive
     description:
       name: serious_python_darwin
-      sha256: "07c4a5fb6a3b2a059a7c3723a80712117e08390895cf7121a2f41d58bd44b7f2"
+      sha256: "3306363d82945154aba897586723240800774a5e24ccef78815972aaa1ac76bf"
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.0"
+    version: "6.1.4"
   serious_python_linux:
     dependency: transitive
     description:
       name: serious_python_linux
-      sha256: "41d921c67641fa62e677f8e33dbfce5e6ad41754fcf8ea17856f56e2cc1e67f6"
+      sha256: "53eaaf1e7a98b61d383fcaa7417a1f8b463c15c5525583722fa0e2c0d32f89a8"
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.0"
+    version: "6.1.4"
   serious_python_platform_interface:
     dependency: transitive
     description:
       name: serious_python_platform_interface
-      sha256: bc2be6ae4e5d9b2ac3cbd158524aba17ba06a8add0d84503666a9bc7cade7514
+      sha256: c8b586ba3e911ede24c4d815e812b505a86c5586b9d457e8e3d3ec0c5c669a33
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.0"
+    version: "6.1.4"
   serious_python_windows:
     dependency: transitive
     description:
       name: serious_python_windows
-      sha256: "958e8b2d339ae564876784f5db2b9d9a79eb201a8f2921e300111b1bc0dcf54e"
+      sha256: a9ec03ea896442a1a4cea763c70f94506d9468d1d6f465e24aab0d56d2f426e0
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.0"
+    version: "6.1.4"
   share_plus:
     dependency: "direct main"
     description:
@@ -900,14 +916,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.12"
-  toml:
-    dependency: transitive
-    description:
-      name: toml
-      sha256: "9968de24e45b632bf1a654fe1ac7b6fe5261c349243df83fd262397799c45a2d"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.15.0"
   typed_data:
     dependency: transitive
     description:
@@ -1004,6 +1012,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "15.3.0"
+  wakelock_plus:
+    dependency: "direct main"
+    description:
+      name: wakelock_plus
+      sha256: "39a1d99085cf3190d41305bca05f0c0d77522f355f7f99bb648ee231192d9d68"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.8.2"
+  wakelock_plus_platform_interface:
+    dependency: transitive
+    description:
+      name: wakelock_plus_platform_interface
+      sha256: "764c25504562abc8ac3406f5d175f126b276e6ba916c7c2675690b73368ca384"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.7.0"
   web:
     dependency: transitive
     description:
@@ -1028,6 +1052,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.0"
+  xml:
+    dependency: transitive
+    description:
+      name: xml
+      sha256: "0fe8cc98946def31cbcbc8734aa4067031e6f65ea3a78a508060bfed2200bfeb"
+      url: "https://pub.dev"
+    source: hosted
+    version: "7.1.0"
   yaml:
     dependency: transitive
     description:
