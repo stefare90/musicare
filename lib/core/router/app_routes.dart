@@ -4,6 +4,7 @@ abstract class AppRoutes {
   static const String welcome = '/welcome';
   static const String search = '/search';
   static const String library = '/library';
+  static const String lyrics = '/lyrics';
 
   static const String playlistSegment = 'playlist';
   static const String albumSegment = 'album';
@@ -22,9 +23,9 @@ abstract class AppRoutes {
   static const String pluginTypeParam = 'type';
   static const String settingsPluginSegment = 'plugin/:$pluginTypeParam';
   static const String settingsPlugin = '$settings/plugin';
-  static const String settingsPluginReplaceSegment = 'replace';
-  static String settingsPluginReplace(String type) =>
-      '$settingsPlugin/$type/$settingsPluginReplaceSegment';
+  static const String settingsPluginPickSegment = 'pick';
+  static String settingsPluginPick(String type) =>
+      '$settingsPlugin/$type/$settingsPluginPickSegment';
   static const String settingsAboutSegment = 'about';
   static const String settingsAbout = '$settings/$settingsAboutSegment';
   static const String settingsUpdateSegment = 'update';

@@ -51,50 +51,60 @@ class _PluginActionsSectionState extends State<PluginActionsSection> {
             SettingsSectionHeader(label: l10n.pluginActionsSection),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (slot.updateAvailable) ...[
-                    FilledButton.tonal(
+              child: installed == null
+                  ? FilledButton.tonal(
                       onPressed: busy
                           ? null
-                          : () => context
-                                .read<PluginManagerCubit>()
-                                .update(widget.type),
-                      child: Text(l10n.pluginActionUpdate),
-                    ),
-                    const SizedBox(height: 8.0),
-                  ],
-                  FilledButton.tonal(
-                    onPressed: busy || installed == null
-                        ? null
-                        : () => context
-                              .read<PluginManagerCubit>()
-                              .reinstall(widget.type),
-                    child: Text(l10n.pluginActionReinstall),
-                  ),
-                  const SizedBox(height: 8.0),
-                  FilledButton.tonal(
-                    onPressed: busy
-                        ? null
-                        : () => AppNavigator.toPluginReplace(
-                            context,
-                            widget.type,
+                          : () => AppNavigator.toPluginPicker(
+                              context,
+                              widget.type,
+                            ),
+                      child: Text(l10n.pluginActionInstall),
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (slot.updateAvailable) ...[
+                          FilledButton.tonal(
+                            onPressed: busy
+                                ? null
+                                : () => context
+                                      .read<PluginManagerCubit>()
+                                      .update(widget.type),
+                            child: Text(l10n.pluginActionUpdate),
                           ),
-                    child: Text(l10n.pluginActionReplace),
-                  ),
-                  const SizedBox(height: 8.0),
-                  FilledButton.tonalIcon(
-                    onPressed: busy || _checking ? null : _checkForUpdate,
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: Text(l10n.updateCheckForUpdate),
-                  ),
-                  if (_checking) ...[
-                    const SizedBox(height: 12.0),
-                    const LinearProgressIndicator(),
-                  ],
-                ],
-              ),
+                          const SizedBox(height: 8.0),
+                        ],
+                        FilledButton.tonal(
+                          onPressed: busy
+                              ? null
+                              : () => context
+                                    .read<PluginManagerCubit>()
+                                    .reinstall(widget.type),
+                          child: Text(l10n.pluginActionReinstall),
+                        ),
+                        const SizedBox(height: 8.0),
+                        FilledButton.tonal(
+                          onPressed: busy
+                              ? null
+                              : () => AppNavigator.toPluginPicker(
+                                  context,
+                                  widget.type,
+                                ),
+                          child: Text(l10n.pluginActionReplace),
+                        ),
+                        const SizedBox(height: 8.0),
+                        FilledButton.tonalIcon(
+                          onPressed: busy || _checking ? null : _checkForUpdate,
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: Text(l10n.updateCheckForUpdate),
+                        ),
+                        if (_checking) ...[
+                          const SizedBox(height: 12.0),
+                          const LinearProgressIndicator(),
+                        ],
+                      ],
+                    ),
             ),
             if (busy)
               const Padding(

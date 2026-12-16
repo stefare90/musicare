@@ -28,9 +28,9 @@ class PluginTile extends StatelessWidget {
 
     return ListTile(
       leading: Icon(type.icon),
-      title: Text(plugin?.name ?? type.toLocalizedString(context)),
+      title: Text(plugin?.name ?? l10n.settingsNotConfigured),
       subtitle: plugin == null
-          ? Text(l10n.settingsNotConfigured)
+          ? Text(type.toLocalizedString(context))
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -58,10 +58,8 @@ class PluginTile extends StatelessWidget {
       isThreeLine: plugin != null &&
           (status?.updateAvailable == true ||
               status?.incompatible == true),
-      trailing: plugin == null ? null : const Icon(Icons.chevron_right_rounded),
-      onTap: plugin == null
-          ? null
-          : () => AppNavigator.toPluginDetail(context, type),
+      trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: () => AppNavigator.toPluginDetail(context, type),
     );
   }
 }

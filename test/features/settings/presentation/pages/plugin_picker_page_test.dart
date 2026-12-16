@@ -12,7 +12,7 @@ import 'package:music_are/features/plugin/shared/presentation/cubit/plugin_sessi
 import 'package:music_are/features/plugin/shared/data/models/plugin_manifest.dart';
 import 'package:music_are/features/plugin/shared/data/models/plugin_type.dart';
 import 'package:music_are/features/plugin/shared/data/services/plugin_catalog.dart';
-import 'package:music_are/features/settings/presentation/pages/plugin_replace_page.dart';
+import 'package:music_are/features/settings/presentation/pages/plugin_picker_page.dart';
 
 import '../../../../helpers/audio_source_test_helpers.dart';
 import '../../../../helpers/error_presentation_test_helpers.dart';
@@ -63,13 +63,13 @@ void main() {
     await sl.reset();
   });
 
-  Widget buildHost() {
+  Widget buildHost({bool hasInstalled = true}) {
     return MultiBlocProvider(
       providers: [
         BlocProvider<PluginManagerCubit>.value(value: management),
         BlocProvider<PluginSessionCubit>.value(
           value: buildTestPluginSessionCubit(
-            metadata: testRuntimeLoaded(installed),
+            metadata: hasInstalled ? testRuntimeLoaded(installed) : null,
             audioSource: testRuntimeLoaded(testAudioSourceManifest()),
           ),
         ),
@@ -92,7 +92,7 @@ void main() {
             GoRoute(
               path: '/replace',
               builder: (context, state) =>
-                  const PluginReplacePage(type: PluginType.metadata),
+                  const PluginPickerPage(type: PluginType.metadata),
             ),
           ],
         ),
@@ -117,12 +117,25 @@ void main() {
     await openPage(tester);
 
     expect(find.text('Replace plugin'), findsOneWidget);
-    expect(find.text('Metadata'), findsOneWidget);
     expect(find.text('Metadata plugins on GitHub'), findsOneWidget);
     expect(find.text('Test Provider'), findsOneWidget);
     expect(find.text('Another metadata provider'), findsOneWidget);
     expect(find.text('Active'), findsOneWidget);
     expect(find.widgetWithText(ElevatedButton, 'Replace…'), findsOneWidget);
+  });
+
+  testWidgets('a missing plugin gets the install title', (tester) async {
+    management = buildMockPluginManagerCubit(state: testManagerState());
+    when(
+      () => catalog.latest(PluginType.metadata),
+    ).thenAnswer((_) async => {});
+
+    await tester.pumpWidget(buildHost(hasInstalled: false));
+    await tester.tap(find.text('open replace'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Install plugin'), findsOneWidget);
+    expect(find.text('Replace plugin'), findsNothing);
   });
 
   testWidgets('confirms the choice, applies it and closes the page', (

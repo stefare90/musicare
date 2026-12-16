@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:music_are/core/l10n/l10n_extension.dart';
-import 'package:music_are/core/widgets/info_card.dart';
 import 'package:music_are/features/plugin/management/presentation/cubit/plugin_manager_cubit.dart';
 import 'package:music_are/features/plugin/management/presentation/cubit/plugin_manager_state.dart';
 import 'package:music_are/features/plugin/shared/presentation/cubit/plugin_session_cubit.dart';
@@ -10,6 +8,7 @@ import 'package:music_are/features/plugin/shared/presentation/utils/plugin_type_
 import 'package:music_are/features/settings/presentation/widgets/plugin_detail/plugin_account_section.dart';
 import 'package:music_are/features/settings/presentation/widgets/plugin_detail/plugin_actions_section.dart';
 import 'package:music_are/features/settings/presentation/widgets/plugin_detail/plugin_detail_body.dart';
+import 'package:music_are/features/settings/presentation/widgets/plugin_detail/plugin_detail_header.dart';
 
 class PluginDetailPage extends StatelessWidget {
   final PluginType type;
@@ -26,10 +25,11 @@ class PluginDetailPage extends StatelessWidget {
               state.slot(type).installed ??
               context.watch<PluginSessionCubit>().manifestOf(type);
           if (manifest == null) {
-            return const _NotConfiguredBody();
+            return _NotConfiguredBody(type: type);
           }
 
           return PluginDetailBody(
+            type: type,
             manifest: manifest,
             sections: [
               PluginAccountSection(type: type),
@@ -43,15 +43,18 @@ class PluginDetailPage extends StatelessWidget {
 }
 
 class _NotConfiguredBody extends StatelessWidget {
-  const _NotConfiguredBody();
+  final PluginType type;
+
+  const _NotConfiguredBody({required this.type});
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: InfoCard(
-        title: context.l10n.settingsNotConfigured,
-        icon: Icons.extension_off_outlined,
-      ),
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 24.0),
+      children: [
+        PluginDetailHeader(type: type),
+        PluginActionsSection(type: type),
+      ],
     );
   }
 }

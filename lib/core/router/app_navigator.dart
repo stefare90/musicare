@@ -54,6 +54,10 @@ abstract class AppNavigator {
     context.push(AppRoutes.downloads);
   }
 
+  static void toLyrics(BuildContext context) {
+    context.push(AppRoutes.lyrics);
+  }
+
   static void toSettings(BuildContext context) {
     context.push(AppRoutes.settings);
   }
@@ -62,8 +66,8 @@ abstract class AppNavigator {
     context.push('${AppRoutes.settingsPlugin}/${type.name}');
   }
 
-  static void toPluginReplace(BuildContext context, PluginType type) {
-    context.push(AppRoutes.settingsPluginReplace(type.name));
+  static void toPluginPicker(BuildContext context, PluginType type) {
+    context.push(AppRoutes.settingsPluginPick(type.name));
   }
 
   static void toPluginSetup(BuildContext context) {

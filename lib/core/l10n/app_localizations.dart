@@ -106,12 +106,6 @@ abstract class AppLocalizations {
   /// **'Music are the plugins. We are the player.'**
   String get appSlogan;
 
-  /// No description provided for @setupTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'MusicAre Setup'**
-  String get setupTitle;
-
   /// No description provided for @welcomeTitle.
   ///
   /// In en, this message translates to:
@@ -189,18 +183,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This field is required.'**
   String get authFormFieldRequired;
-
-  /// No description provided for @authSignInFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign-in failed. Please check your details and try again.'**
-  String get authSignInFailed;
-
-  /// No description provided for @accountTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get accountTooltip;
 
   /// No description provided for @accountNotSignedIn.
   ///
@@ -310,11 +292,23 @@ abstract class AppLocalizations {
   /// **'Reinstall'**
   String get pluginActionReinstall;
 
+  /// No description provided for @pluginActionInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get pluginActionInstall;
+
   /// No description provided for @pluginActionReplace.
   ///
   /// In en, this message translates to:
   /// **'Replace…'**
   String get pluginActionReplace;
+
+  /// No description provided for @pluginInstallPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install plugin'**
+  String get pluginInstallPageTitle;
 
   /// No description provided for @pluginReplacePageTitle.
   ///
@@ -436,18 +430,6 @@ abstract class AppLocalizations {
   /// **'No published release found'**
   String get pluginNoPublishedRelease;
 
-  /// No description provided for @libraryEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing saved yet'**
-  String get libraryEmptyTitle;
-
-  /// No description provided for @libraryEmptyMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Tracks, albums, artists and playlists you save will appear here.'**
-  String get libraryEmptyMessage;
-
   /// No description provided for @homeTab.
   ///
   /// In en, this message translates to:
@@ -465,12 +447,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Library'**
   String get libraryTab;
-
-  /// No description provided for @persistentPlayerArea.
-  ///
-  /// In en, this message translates to:
-  /// **'Persistent Mini Player Area'**
-  String get persistentPlayerArea;
 
   /// No description provided for @tooltipFavorite.
   ///
@@ -586,12 +562,6 @@ abstract class AppLocalizations {
   /// **'Unknown'**
   String get unknownTitle;
 
-  /// No description provided for @failedToFetchPlugins.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to fetch online plugins: {error}'**
-  String failedToFetchPlugins(Object error);
-
   /// No description provided for @pluginErrorIncompatibleSdkVersion.
   ///
   /// In en, this message translates to:
@@ -700,12 +670,6 @@ abstract class AppLocalizations {
   /// **'Sign-in required.'**
   String get pluginErrorAuthRequired;
 
-  /// No description provided for @noSectionsFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No browse sections found.'**
-  String get noSectionsFound;
-
   /// No description provided for @noContentTitle.
   ///
   /// In en, this message translates to:
@@ -802,47 +766,11 @@ abstract class AppLocalizations {
   /// **'This provider is no longer compatible with the current version of MusicAre and must be updated to continue.'**
   String get providerIncompatibleMessage;
 
-  /// No description provided for @activeProviderName.
-  ///
-  /// In en, this message translates to:
-  /// **'Active Provider: {name}'**
-  String activeProviderName(Object name);
-
-  /// No description provided for @providerVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'Version {version}'**
-  String providerVersion(Object version);
-
-  /// No description provided for @disconnect.
-  ///
-  /// In en, this message translates to:
-  /// **'Disconnect'**
-  String get disconnect;
-
-  /// No description provided for @updateAndActivate.
-  ///
-  /// In en, this message translates to:
-  /// **'Update & Activate'**
-  String get updateAndActivate;
-
-  /// No description provided for @activeProvider.
-  ///
-  /// In en, this message translates to:
-  /// **'Active Provider'**
-  String get activeProvider;
-
   /// No description provided for @byAuthor.
   ///
   /// In en, this message translates to:
   /// **'By {author}'**
   String byAuthor(Object author);
-
-  /// No description provided for @updateRequiredMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Update required for this version of MusicAre'**
-  String get updateRequiredMessage;
 
   /// No description provided for @ok.
   ///
@@ -916,6 +844,12 @@ abstract class AppLocalizations {
   /// **'Continue to Audio Source'**
   String get continueToAudioSource;
 
+  /// No description provided for @continueToLyrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to Lyrics'**
+  String get continueToLyrics;
+
   /// No description provided for @finishSetup.
   ///
   /// In en, this message translates to:
@@ -925,7 +859,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeSetupHint.
   ///
   /// In en, this message translates to:
-  /// **'Configure your music catalog and audio stream providers in two quick steps to get started.'**
+  /// **'Configure your music catalog and audio stream providers in two quick steps, then optionally add lyrics.'**
   String get welcomeSetupHint;
 
   /// No description provided for @onboardingStepMetadata.
@@ -939,6 +873,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Audio Stream Provider'**
   String get onboardingStepAudioSource;
+
+  /// No description provided for @onboardingStepLyrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics (optional)'**
+  String get onboardingStepLyrics;
+
+  /// No description provided for @onboardingStepLyricsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install a lyrics provider to read synchronized lyrics in the player. You can skip this step.'**
+  String get onboardingStepLyricsSubtitle;
 
   /// No description provided for @selectProviderSubtitle.
   ///
@@ -982,17 +928,53 @@ abstract class AppLocalizations {
   /// **'{count} available stream(s)'**
   String availableStreamsCount(Object count);
 
-  /// No description provided for @candidateStreamTitle.
+  /// No description provided for @lyricsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Candidate #{index} ({codec} • {bitrate})'**
-  String candidateStreamTitle(Object bitrate, Object codec, Object index);
+  /// **'Lyrics'**
+  String get lyricsTitle;
 
-  /// No description provided for @lyricsComingSoon.
+  /// No description provided for @lyricsNoPlugin.
   ///
   /// In en, this message translates to:
-  /// **'Lyrics coming soon'**
-  String get lyricsComingSoon;
+  /// **'No lyrics plugin installed.'**
+  String get lyricsNoPlugin;
+
+  /// No description provided for @lyricsUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This provider does not offer lyrics.'**
+  String get lyricsUnsupported;
+
+  /// No description provided for @lyricsInstrumental.
+  ///
+  /// In en, this message translates to:
+  /// **'Instrumental track'**
+  String get lyricsInstrumental;
+
+  /// No description provided for @lyricsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No lyrics found for this track'**
+  String get lyricsEmpty;
+
+  /// No description provided for @lyricsTranslate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get lyricsTranslate;
+
+  /// No description provided for @lyricsTranslationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation failed'**
+  String get lyricsTranslationFailed;
+
+  /// No description provided for @lyricsTranslationNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get lyricsTranslationNone;
 
   /// No description provided for @downloadComingSoon.
   ///
@@ -1336,12 +1318,6 @@ abstract class AppLocalizations {
   /// **'Delete \"{playlist}\"? This can\'t be undone.'**
   String deletePlaylistMessage(Object playlist);
 
-  /// No description provided for @noPlaylistsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No playlists yet'**
-  String get noPlaylistsYet;
-
   /// No description provided for @noPlaylistsYetMessage.
   ///
   /// In en, this message translates to:
@@ -1437,12 +1413,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'App language'**
   String get settingsLanguageLabel;
-
-  /// No description provided for @settingsLanguageEnglish.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get settingsLanguageEnglish;
 
   /// No description provided for @settingsAboutProjectSection.
   ///

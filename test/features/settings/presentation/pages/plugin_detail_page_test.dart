@@ -18,7 +18,7 @@ import 'package:music_are/features/plugin/shared/data/exceptions/plugin_exceptio
 import 'package:music_are/features/plugin/shared/data/models/plugin_type.dart';
 import 'package:music_are/features/plugin/shared/data/services/plugin_catalog.dart';
 import 'package:music_are/features/settings/presentation/pages/plugin_detail_page.dart';
-import 'package:music_are/features/settings/presentation/pages/plugin_replace_page.dart';
+import 'package:music_are/features/settings/presentation/pages/plugin_picker_page.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
@@ -213,6 +213,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Not configured'), findsOneWidget);
+    expect(find.text('Metadata'), findsNWidgets(2));
+    expect(find.text('Browses albums, artists and playlists.'), findsOneWidget);
+    expect(find.text('Actions'), findsOneWidget);
+    expect(find.text('Install'), findsOneWidget);
+    expect(find.text('Installed version'), findsNothing);
   });
 
   testWidgets('shows Update only when an update is available', (tester) async {
@@ -298,9 +303,9 @@ void main() {
                     const PluginDetailPage(type: PluginType.metadata),
                 routes: [
                   GoRoute(
-                    path: 'replace',
+                    path: 'pick',
                     builder: (context, state) =>
-                        const PluginReplacePage(type: PluginType.metadata),
+                        const PluginPickerPage(type: PluginType.metadata),
                   ),
                 ],
               ),

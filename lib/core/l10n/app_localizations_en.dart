@@ -15,9 +15,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appSlogan => 'Music are the plugins. We are the player.';
 
   @override
-  String get setupTitle => 'MusicAre Setup';
-
-  @override
   String get welcomeTitle => 'Welcome to MusicAre';
 
   @override
@@ -56,13 +53,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authFormFieldRequired => 'This field is required.';
-
-  @override
-  String get authSignInFailed =>
-      'Sign-in failed. Please check your details and try again.';
-
-  @override
-  String get accountTooltip => 'Account';
 
   @override
   String get accountNotSignedIn => 'Not signed in';
@@ -121,7 +111,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluginActionReinstall => 'Reinstall';
 
   @override
+  String get pluginActionInstall => 'Install';
+
+  @override
   String get pluginActionReplace => 'Replace…';
+
+  @override
+  String get pluginInstallPageTitle => 'Install plugin';
 
   @override
   String get pluginReplacePageTitle => 'Replace plugin';
@@ -197,13 +193,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluginNoPublishedRelease => 'No published release found';
 
   @override
-  String get libraryEmptyTitle => 'Nothing saved yet';
-
-  @override
-  String get libraryEmptyMessage =>
-      'Tracks, albums, artists and playlists you save will appear here.';
-
-  @override
   String get homeTab => 'Home';
 
   @override
@@ -211,9 +200,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryTab => 'Library';
-
-  @override
-  String get persistentPlayerArea => 'Persistent Mini Player Area';
 
   @override
   String get tooltipFavorite => 'Favorite';
@@ -271,11 +257,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get unknownTitle => 'Unknown';
-
-  @override
-  String failedToFetchPlugins(Object error) {
-    return 'Failed to fetch online plugins: $error';
-  }
 
   @override
   String get pluginErrorIncompatibleSdkVersion =>
@@ -344,9 +325,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pluginErrorAuthRequired => 'Sign-in required.';
 
   @override
-  String get noSectionsFound => 'No browse sections found.';
-
-  @override
   String get noContentTitle => 'No Content Available';
 
   @override
@@ -399,32 +377,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'This provider is no longer compatible with the current version of MusicAre and must be updated to continue.';
 
   @override
-  String activeProviderName(Object name) {
-    return 'Active Provider: $name';
-  }
-
-  @override
-  String providerVersion(Object version) {
-    return 'Version $version';
-  }
-
-  @override
-  String get disconnect => 'Disconnect';
-
-  @override
-  String get updateAndActivate => 'Update & Activate';
-
-  @override
-  String get activeProvider => 'Active Provider';
-
-  @override
   String byAuthor(Object author) {
     return 'By $author';
   }
-
-  @override
-  String get updateRequiredMessage =>
-      'Update required for this version of MusicAre';
 
   @override
   String get ok => 'OK';
@@ -465,17 +420,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueToAudioSource => 'Continue to Audio Source';
 
   @override
+  String get continueToLyrics => 'Continue to Lyrics';
+
+  @override
   String get finishSetup => 'Finish Setup';
 
   @override
   String get welcomeSetupHint =>
-      'Configure your music catalog and audio stream providers in two quick steps to get started.';
+      'Configure your music catalog and audio stream providers in two quick steps, then optionally add lyrics.';
 
   @override
   String get onboardingStepMetadata => 'Metadata Provider';
 
   @override
   String get onboardingStepAudioSource => 'Audio Stream Provider';
+
+  @override
+  String get onboardingStepLyrics => 'Lyrics (optional)';
+
+  @override
+  String get onboardingStepLyricsSubtitle =>
+      'Install a lyrics provider to read synchronized lyrics in the player. You can skip this step.';
 
   @override
   String get selectProviderSubtitle =>
@@ -503,12 +468,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String candidateStreamTitle(Object bitrate, Object codec, Object index) {
-    return 'Candidate #$index ($codec • $bitrate)';
-  }
+  String get lyricsTitle => 'Lyrics';
 
   @override
-  String get lyricsComingSoon => 'Lyrics coming soon';
+  String get lyricsNoPlugin => 'No lyrics plugin installed.';
+
+  @override
+  String get lyricsUnsupported => 'This provider does not offer lyrics.';
+
+  @override
+  String get lyricsInstrumental => 'Instrumental track';
+
+  @override
+  String get lyricsEmpty => 'No lyrics found for this track';
+
+  @override
+  String get lyricsTranslate => 'Translate';
+
+  @override
+  String get lyricsTranslationFailed => 'Translation failed';
+
+  @override
+  String get lyricsTranslationNone => 'None';
 
   @override
   String get downloadComingSoon => 'Download coming soon';
@@ -707,9 +688,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noPlaylistsYet => 'No playlists yet';
-
-  @override
   String get noPlaylistsYetMessage =>
       'Create a playlist to start collecting tracks.';
 
@@ -760,9 +738,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguageLabel => 'App language';
-
-  @override
-  String get settingsLanguageEnglish => 'English';
 
   @override
   String get settingsAboutProjectSection => 'Project';

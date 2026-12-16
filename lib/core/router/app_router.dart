@@ -17,7 +17,7 @@ import 'package:music_are/features/settings/presentation/pages/about_page.dart';
 import 'package:music_are/features/settings/presentation/pages/app_update_page.dart';
 import 'package:music_are/features/settings/presentation/pages/logs_page.dart';
 import 'package:music_are/features/settings/presentation/pages/plugin_detail_page.dart';
-import 'package:music_are/features/settings/presentation/pages/plugin_replace_page.dart';
+import 'package:music_are/features/settings/presentation/pages/plugin_picker_page.dart';
 import 'package:music_are/features/settings/presentation/pages/settings_page.dart';
 import 'package:music_are/features/shell/presentation/pages/shell_page.dart';
 
@@ -88,14 +88,14 @@ GoRouter createRouter({required String initialLocation}) {
             },
             routes: [
               GoRoute(
-                path: AppRoutes.settingsPluginReplaceSegment,
+                path: AppRoutes.settingsPluginPickSegment,
                 builder: (context, state) {
                   final type = PluginType.fromString(
                     state.pathParameters[AppRoutes.pluginTypeParam] ?? '',
                   );
                   return type == null
                       ? const SettingsPage()
-                      : PluginReplacePage(type: type);
+                      : PluginPickerPage(type: type);
                 },
               ),
             ],
