@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:music_are/core/models/media_type.dart';
 import 'package:music_are/core/theme/theme_extension.dart';
 
-class CoverFallback extends StatelessWidget {
-  final MediaType mediaType;
+class IconCover extends StatelessWidget {
+  final IconData icon;
   final double? width;
   final double? height;
 
-  const CoverFallback({
+  const IconCover({
     super.key,
-    required this.mediaType,
+    required this.icon,
     this.width,
     this.height,
   });
@@ -43,7 +42,7 @@ class CoverFallback extends StatelessWidget {
               child: Align(
                 alignment: const Alignment(1.05, 1.1),
                 child: Icon(
-                  mediaType.defaultIcon,
+                  icon,
                   size: iconSize,
                   color: scheme.primary.withValues(alpha: 0.12),
                 ),

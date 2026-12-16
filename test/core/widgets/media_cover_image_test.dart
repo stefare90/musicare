@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musicare_host_sdk/metadata.dart' as sdk;
 import 'package:music_are/core/models/media_type.dart';
-import 'package:music_are/core/widgets/media/cover_fallback.dart';
+import 'package:music_are/core/widgets/media/icon_cover.dart';
 import 'package:music_are/core/widgets/media/media_cover_image.dart';
 import 'package:music_are/core/widgets/skeletons/shimmer_box.dart';
 
@@ -369,7 +369,7 @@ void main() {
           main.imageUrl,
           Exception('network'),
         );
-        expect(onError, isA<CoverFallback>());
+        expect(onError, isA<IconCover>());
       },
     );
 
@@ -397,7 +397,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(CoverFallback), findsOneWidget);
+      expect(find.byType(IconCover), findsOneWidget);
       expect(find.byType(CachedNetworkImage), findsNothing);
     });
   });

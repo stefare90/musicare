@@ -1120,6 +1120,18 @@ abstract class AppLocalizations {
   /// **'Songs you like will appear here.'**
   String get likedSongsEmptyMessage;
 
+  /// No description provided for @likedSongsTrackCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String likedSongsTrackCount(int count);
+
+  /// No description provided for @likedSongsTrackCountLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'- Songs'**
+  String get likedSongsTrackCountLoading;
+
   /// No description provided for @downloads.
   ///
   /// In en, this message translates to:

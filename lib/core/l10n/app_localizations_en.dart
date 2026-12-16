@@ -568,6 +568,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get likedSongsEmptyMessage => 'Songs you like will appear here.';
 
   @override
+  String likedSongsTrackCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get likedSongsTrackCountLoading => '- Songs';
+
+  @override
   String get downloads => 'Downloads';
 
   @override

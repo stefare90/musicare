@@ -210,6 +210,13 @@
   "libraryArtistsEmptyMessage": "Artists you follow will appear here.",
   "likedSongsEmptyTitle": "No liked songs yet",
   "likedSongsEmptyMessage": "Songs you like will appear here.",
+  "likedSongsTrackCount": "{count, plural, =1{1 song} other{{count} songs}}",
+  "@likedSongsTrackCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "likedSongsTrackCountLoading": "- Songs",
   "downloads": "Downloads",
   "downloadsEmptyTitle": "No downloads yet",
   "downloadsEmptyMessage": "Tracks and playlists you download will appear here.",

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_are/core/theme/theme_extension.dart';
+import 'package:music_are/core/widgets/media/icon_cover.dart';
 import 'package:music_are/core/widgets/media/media_card_metrics.dart';
 
 /// Artwork-less collection card (*Liked Songs*, downloads) mirroring
@@ -21,7 +22,6 @@ class LibraryCollectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textBlockHeight = MediaCardMetrics.textBlockHeight(context);
-    final colors = [context.colorScheme.primary, context.colorScheme.tertiary];
 
     return Card(
       margin: EdgeInsets.zero,
@@ -35,21 +35,7 @@ class LibraryCollectionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AspectRatio(
-              aspectRatio: 1.0,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: colors,
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: Center(
-                  child: Icon(icon, size: 48, color: Colors.white),
-                ),
-              ),
-            ),
+            AspectRatio(aspectRatio: 1.0, child: IconCover(icon: icon)),
             SizedBox(
               height: textBlockHeight,
               child: Padding(

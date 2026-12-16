@@ -11,6 +11,7 @@ class MediaItemMetadata {
   final String subtitle;
   final String details;
   final List<sdk.Image> images;
+  final IconData? coverIcon;
 
   const MediaItemMetadata({
     required this.title,
@@ -18,6 +19,7 @@ class MediaItemMetadata {
     required this.subtitle,
     this.details = '',
     this.images = const [],
+    this.coverIcon,
   });
 
   static String _cleanHtml(String text) {

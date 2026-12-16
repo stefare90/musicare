@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +9,13 @@ import 'package:mocktail/mocktail.dart';
 import 'package:music_are/features/plugin/metadata/data/repositories/library_repository.dart';
 import 'package:music_are/core/l10n/app_localizations.dart';
 import 'package:music_are/core/notice/notice_bus.dart';
+import 'package:music_are/core/widgets/media/icon_cover.dart';
+import 'package:music_are/core/widgets/media/sliver_media_header.dart';
+import 'package:music_are/core/widgets/skeletons/skeleton_track_list.dart';
+import 'package:music_are/core/widgets/skeletons/skeleton_track_list_header.dart';
+import 'package:music_are/core/widgets/skeletons/sliver_skeleton_track_list.dart';
 import 'package:music_are/features/library/presentation/pages/liked_tracks_page.dart';
+import 'package:music_are/features/player/data/models/pending_source.dart';
 import 'package:music_are/features/player/presentation/cubit/player_cubit.dart';
 import 'package:music_are/features/player/presentation/cubit/player_state.dart';
 import 'package:music_are/features/plugin/metadata/data/services/metadata_plugin_engine.dart';
@@ -34,23 +42,36 @@ void main() {
   late MockPlayerCubit playerCubit;
   late TestUserCubit userCubit;
 
+  const album = Album(
+    id: 'al1',
+    name: 'Abbey Road',
+    artists: [],
+    releaseDate: '1969',
+    externalUri: '',
+    totalTracks: 2,
+    albumType: AlbumType.album,
+  );
+
   final track = Track(
     id: 't1',
     name: 'Come Together',
     externalUri: '',
     artists: [Artist(id: 'a1', name: 'The Beatles', externalUri: '')],
-    album: const Album(
-      id: 'al1',
-      name: 'Abbey Road',
-      artists: [],
-      releaseDate: '1969',
-      externalUri: '',
-      totalTracks: 1,
-      albumType: AlbumType.album,
-    ),
+    album: album,
     durationMs: 1000,
   );
+
+  final track2 = Track(
+    id: 't2',
+    name: 'Something',
+    externalUri: '',
+    artists: [Artist(id: 'a1', name: 'The Beatles', externalUri: '')],
+    album: album,
+    durationMs: 1000,
+  );
+
   registerFallbackValue(track);
+  registerFallbackValue(<Track>[]);
 
   setUp(() async {
     await sl.reset();
@@ -62,16 +83,22 @@ void main() {
 
     sl.registerLazySingleton<MetadataPluginEngine>(() => engine);
     sl.registerLazySingleton<NoticeBus>(() => NoticeBus());
-  sl.registerLazySingleton<LibraryRepository>(() => LibraryRepository(engine));
+    sl.registerLazySingleton<LibraryRepository>(() => LibraryRepository(engine));
     userCubit = TestUserCubit(testUserState());
     sl.registerLazySingleton<UserCubit>(() => userCubit);
-    sl.registerLazySingleton<UserSavedMediaIndex>(
-      () => sl<UserCubit>(),
-    );
+    sl.registerLazySingleton<UserSavedMediaIndex>(() => sl<UserCubit>());
     sl.registerLazySingleton<UserFavorites>(() => sl<UserCubit>());
 
     when(() => playerCubit.state).thenReturn(const PlayerState());
     when(() => playerCubit.stream).thenAnswer((_) => const Stream.empty());
+    when(
+      () => playerCubit.playQueue(
+        any(),
+        index: any(named: 'index'),
+        pending: any(named: 'pending'),
+      ),
+    ).thenAnswer((_) async {});
+    when(() => playerCubit.toggleShuffle()).thenReturn(null);
 
     when(() => engine.hasMetadata).thenReturn(true);
     when(() => engine.metadata).thenReturn(metadata);
@@ -92,14 +119,20 @@ void main() {
     );
   }
 
-  testWidgets('renders the liked tracks', (tester) async {
+  void stubSavedTracks(PaginatedResult<Track> result) {
     when(
       () => user.savedTracks(
         offset: any(named: 'offset'),
         limit: any(named: 'limit'),
       ),
-    ).thenAnswer(
-      (_) async => PaginatedResult<Track>(
+    ).thenAnswer((_) async => result);
+  }
+
+  testWidgets('renders the header with heart cover, count and actions', (
+    tester,
+  ) async {
+    stubSavedTracks(
+      PaginatedResult<Track>(
         items: [track],
         total: 1,
         offset: 0,
@@ -111,21 +144,34 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Come Together'), findsOneWidget);
-    expect(find.text('No liked songs yet'), findsNothing);
+    expect(find.text('Liked Songs'), findsNWidgets(2)); // header + AppBar
+    expect(find.text('1 song'), findsOneWidget);
+    expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.shuffle_rounded), findsOneWidget);
+
+    final headerCovers = find.descendant(
+      of: find.byType(SliverMediaHeader),
+      matching: find.byType(IconCover),
+    );
+    final covers = tester.widgetList<IconCover>(headerCovers);
+    expect(covers, hasLength(2)); // cover + blurred backdrop
+    expect(
+      covers.every((cover) => cover.icon == Icons.favorite_rounded),
+      isTrue,
+    );
+    final clippedCover = find.descendant(
+      of: find.byType(ClipRRect),
+      matching: headerCovers,
+    );
+    expect(clippedCover, findsOneWidget);
+    expect(tester.getSize(clippedCover), const Size(220, 220));
   });
 
-  testWidgets('shows an empty state when there are no liked tracks', (
-    tester,
-  ) async {
-    when(
-      () => user.savedTracks(
-        offset: any(named: 'offset'),
-        limit: any(named: 'limit'),
-      ),
-    ).thenAnswer(
-      (_) async => const PaginatedResult<Track>(
-        items: [],
-        total: 0,
+  testWidgets('uses the plural count from the loaded total', (tester) async {
+    stubSavedTracks(
+      PaginatedResult<Track>(
+        items: [track, track2],
+        total: 2,
         offset: 0,
         limit: 20,
       ),
@@ -134,19 +180,119 @@ void main() {
     await tester.pumpWidget(buildTestableWidget());
     await tester.pumpAndSettle();
 
-    expect(find.text('No liked songs yet'), findsOneWidget);
+    expect(find.text('2 songs'), findsOneWidget);
+    expect(find.text('Come Together'), findsOneWidget);
+    expect(find.text('Something'), findsOneWidget);
+  });
+
+  testWidgets('play all starts the loaded tracks with the pending source', (
+    tester,
+  ) async {
+    when(() => user.savedTracks(offset: 0, limit: 20)).thenAnswer(
+      (_) async => PaginatedResult<Track>(
+        items: [track],
+        total: 2,
+        offset: 0,
+        limit: 20,
+      ),
+    );
+    when(
+      () => user.savedTracks(offset: 1, limit: 20),
+    ).thenAnswer((_) async => throw Exception('load more failed'));
+
+    await tester.pumpWidget(buildTestableWidget());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+    await tester.pump();
+
+    final captured = verify(
+      () => playerCubit.playQueue(
+        captureAny(),
+        index: 0,
+        pending: captureAny(named: 'pending'),
+      ),
+    ).captured;
+
+    expect(captured[0], [track]);
+    expect(captured[1], isA<PendingSource>());
+    expect((captured[1] as PendingSource).nextOffset, 1);
+  });
+
+  testWidgets('shuffle starts the loaded tracks at once with pending source', (
+    tester,
+  ) async {
+    when(() => user.savedTracks(offset: 0, limit: 20)).thenAnswer(
+      (_) async => PaginatedResult<Track>(
+        items: [track],
+        total: 2,
+        offset: 0,
+        limit: 20,
+      ),
+    );
+    when(
+      () => user.savedTracks(offset: 1, limit: 20),
+    ).thenAnswer((_) async => throw Exception('load more failed'));
+
+    await tester.pumpWidget(buildTestableWidget());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.shuffle_rounded));
+    await tester.pumpAndSettle();
+
+    final captured = verify(
+      () => playerCubit.playQueue(
+        captureAny(),
+        index: 0,
+        pending: captureAny(named: 'pending'),
+      ),
+    ).captured;
+
+    expect(captured[0], [track]);
+    expect(captured[1], isA<PendingSource>());
+    expect((captured[1] as PendingSource).nextOffset, 1);
+    verify(() => playerCubit.toggleShuffle()).called(1);
+  });
+
+  testWidgets('tapping a track plays the queue with the pending source', (
+    tester,
+  ) async {
+    when(() => user.savedTracks(offset: 0, limit: 20)).thenAnswer(
+      (_) async => PaginatedResult<Track>(
+        items: [track],
+        total: 2,
+        offset: 0,
+        limit: 20,
+      ),
+    );
+    when(
+      () => user.savedTracks(offset: 1, limit: 20),
+    ).thenAnswer((_) async => throw Exception('load more failed'));
+
+    await tester.pumpWidget(buildTestableWidget());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Come Together'));
+    await tester.pump();
+
+    final captured = verify(
+      () => playerCubit.playQueue(
+        captureAny(),
+        index: 0,
+        pending: captureAny(named: 'pending'),
+      ),
+    ).captured;
+
+    expect(captured[0], [track]);
+    expect(captured[1], isA<PendingSource>());
+    expect((captured[1] as PendingSource).nextOffset, 1);
   });
 
   testWidgets('track options offer Play Next and Add to Queue', (
     tester,
   ) async {
-    when(
-      () => user.savedTracks(
-        offset: any(named: 'offset'),
-        limit: any(named: 'limit'),
-      ),
-    ).thenAnswer(
-      (_) async => PaginatedResult<Track>(
+    stubSavedTracks(
+      PaginatedResult<Track>(
         items: [track],
         total: 1,
         offset: 0,
@@ -177,14 +323,131 @@ void main() {
     verify(() => playerCubit.addToQueue(track)).called(1);
   });
 
-  testWidgets('swiping a track asks for confirmation first', (tester) async {
+  testWidgets('shows a skeleton header placeholder and action row while loading', (
+    tester,
+  ) async {
+    final completer = Completer<PaginatedResult<Track>>();
     when(
       () => user.savedTracks(
         offset: any(named: 'offset'),
         limit: any(named: 'limit'),
       ),
-    ).thenAnswer(
+    ).thenAnswer((_) => completer.future);
+
+    await tester.pumpWidget(buildTestableWidget());
+    await tester.pump();
+
+    expect(find.byType(SliverSkeletonTrackList), findsOneWidget);
+    expect(find.byType(SkeletonTrackListHeader), findsOneWidget);
+    expect(
+      tester.widget<SkeletonTrackList>(find.byType(SkeletonTrackList)).showActions,
+      isTrue,
+    );
+    expect(find.text('- Songs'), findsOneWidget);
+    expect(find.byType(IconCover), findsNWidgets(2));
+
+    completer.complete(
+      PaginatedResult<Track>(
+        items: [track],
+        total: 1,
+        offset: 0,
+        limit: 20,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Come Together'), findsOneWidget);
+    expect(find.text('1 song'), findsOneWidget);
+  });
+
+  testWidgets('shows an empty state when there are no liked tracks', (
+    tester,
+  ) async {
+    stubSavedTracks(
+      const PaginatedResult<Track>(
+        items: [],
+        total: 0,
+        offset: 0,
+        limit: 20,
+      ),
+    );
+
+    await tester.pumpWidget(buildTestableWidget());
+    await tester.pumpAndSettle();
+
+    expect(find.text('No liked songs yet'), findsOneWidget);
+    expect(find.text('0 songs'), findsOneWidget);
+  });
+
+  testWidgets('shows the error with retry and recovers on retry', (
+    tester,
+  ) async {
+    var calls = 0;
+    when(
+      () => user.savedTracks(
+        offset: any(named: 'offset'),
+        limit: any(named: 'limit'),
+      ),
+    ).thenAnswer((_) async {
+      calls++;
+      if (calls == 1) throw Exception('offline');
+      return PaginatedResult<Track>(
+        items: [track],
+        total: 1,
+        offset: 0,
+        limit: 20,
+      );
+    });
+
+    await tester.pumpWidget(buildTestableWidget());
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('An unexpected error occurred: offline'),
+      findsOneWidget,
+    );
+    expect(find.text('Retry'), findsOneWidget);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(calls, 2);
+    expect(find.text('Come Together'), findsOneWidget);
+    expect(find.text('1 song'), findsOneWidget);
+  });
+
+  testWidgets('loads the next page when the row skeleton triggers load more', (
+    tester,
+  ) async {
+    when(() => user.savedTracks(offset: 0, limit: 20)).thenAnswer(
       (_) async => PaginatedResult<Track>(
+        items: [track],
+        total: 2,
+        offset: 0,
+        limit: 20,
+      ),
+    );
+    when(() => user.savedTracks(offset: 1, limit: 20)).thenAnswer(
+      (_) async => PaginatedResult<Track>(
+        items: [track2],
+        total: 2,
+        offset: 1,
+        limit: 20,
+      ),
+    );
+
+    await tester.pumpWidget(buildTestableWidget());
+    await tester.pumpAndSettle();
+
+    verify(() => user.savedTracks(offset: 1, limit: 20)).called(1);
+    expect(find.text('Come Together'), findsOneWidget);
+    expect(find.text('Something'), findsOneWidget);
+    expect(find.text('2 songs'), findsOneWidget);
+  });
+
+  testWidgets('swiping a track asks for confirmation first', (tester) async {
+    stubSavedTracks(
+      PaginatedResult<Track>(
         items: [track],
         total: 1,
         offset: 0,
@@ -208,13 +471,8 @@ void main() {
   });
 
   testWidgets('cancelling the swipe keeps the track', (tester) async {
-    when(
-      () => user.savedTracks(
-        offset: any(named: 'offset'),
-        limit: any(named: 'limit'),
-      ),
-    ).thenAnswer(
-      (_) async => PaginatedResult<Track>(
+    stubSavedTracks(
+      PaginatedResult<Track>(
         items: [track],
         total: 1,
         offset: 0,
@@ -239,13 +497,8 @@ void main() {
   });
 
   testWidgets('confirming the swipe removes the track', (tester) async {
-    when(
-      () => user.savedTracks(
-        offset: any(named: 'offset'),
-        limit: any(named: 'limit'),
-      ),
-    ).thenAnswer(
-      (_) async => PaginatedResult<Track>(
+    stubSavedTracks(
+      PaginatedResult<Track>(
         items: [track],
         total: 1,
         offset: 0,

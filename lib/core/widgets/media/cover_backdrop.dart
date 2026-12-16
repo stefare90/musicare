@@ -29,6 +29,7 @@ class CoverBackdrop extends StatelessWidget {
   final double? opacity;
   final double blur;
   final Color? background;
+  final IconData? fallbackIcon;
 
   const CoverBackdrop({
     super.key,
@@ -41,6 +42,7 @@ class CoverBackdrop extends StatelessWidget {
     this.opacity,
     this.blur = 40.0,
     this.background,
+    this.fallbackIcon,
   });
 
   @override
@@ -68,6 +70,7 @@ class CoverBackdrop extends StatelessWidget {
                     height: coverTarget,
                     fit: BoxFit.cover,
                     showLoadingPlaceholder: false,
+                    fallbackIcon: fallbackIcon,
                   ),
                 ),
               ),

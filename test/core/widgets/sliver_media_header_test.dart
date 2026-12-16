@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:music_are/core/models/media_item_metadata.dart';
 import 'package:music_are/core/models/media_type.dart';
 import 'package:music_are/core/widgets/media/sliver_media_header.dart';
+import 'package:music_are/core/widgets/media/icon_cover.dart';
 import 'package:music_are/core/widgets/media/media_cover_image.dart';
 import 'package:music_are/core/l10n/app_localizations.dart';
 import 'package:musicare_host_sdk/metadata.dart' as sdk;
@@ -64,6 +65,30 @@ void main() {
         tester.getSize(find.byType(ImageFiltered)).width,
         greaterThan(300),
       );
+    });
+
+    testWidgets('uses the cover icon override for a collection without artwork', (
+      tester,
+    ) async {
+      const meta = MediaItemMetadata(
+        title: 'Liked Songs',
+        mediaType: MediaType.playlist,
+        subtitle: '3 songs',
+        coverIcon: Icons.favorite_rounded,
+      );
+
+      await tester.pumpWidget(
+        buildTestableWidget(child: const SliverMediaHeader(meta: meta)),
+      );
+      await tester.pump();
+
+      final covers = tester.widgetList<IconCover>(find.byType(IconCover));
+      expect(covers, hasLength(2));
+      expect(
+        covers.every((cover) => cover.icon == Icons.favorite_rounded),
+        isTrue,
+      );
+      expect(find.text('3 songs'), findsOneWidget);
     });
 
     testWidgets('renders the artist as a full-width faded photo', (

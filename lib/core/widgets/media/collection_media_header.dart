@@ -36,6 +36,7 @@ class CollectionMediaHeader extends StatelessWidget {
                 MediaCoverImage(
                   images: meta.images,
                   mediaType: meta.mediaType,
+                  fallbackIcon: meta.coverIcon,
                   width: _coverSize,
                   height: _coverSize,
                   borderRadius: BorderRadius.circular(16.0),
@@ -69,6 +70,7 @@ class CollectionMediaHeader extends StatelessWidget {
         return CoverBackdrop(
           images: meta.images,
           mediaType: meta.mediaType,
+          fallbackIcon: meta.coverIcon,
           coverTarget: _coverSize,
           haloCenter: Alignment(0, centerY),
           haloRadius: (horizontalRadius / shortest).clamp(0.05, 2.0),

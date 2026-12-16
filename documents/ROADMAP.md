@@ -50,7 +50,7 @@ Legend: ✅ implemented · ⬜ to do (feature, fix or idea)
 ✅ Create a playlist from the library's Playlists tab or a track's sheet, with the new entry appearing without a manual refresh.
 ✅ Global saved-media state (per-type IDs + optimistic toggle) and "Add to playlist" picker with a create-and-add flow, listing only the playlists you own.
 ✅ Manual refresh (pull-to-refresh) on each library tab, reloading the list and the saved set.
-✅ Remove a track from *Liked Songs* by swiping the row, behind a confirmation dialog.
+✅ *Liked Songs* page with a themed heart cover header, track count, Play all and shuffle, and a paginated track list; remove a track by swiping the row, behind a confirmation dialog.
 ⬜ Downloads: browse and manage local tracks and downloaded collections, account-free (entry point only, empty until the local storage subsystem lands).
 
 ## ⚙️ Settings (`lib/features/settings/`)

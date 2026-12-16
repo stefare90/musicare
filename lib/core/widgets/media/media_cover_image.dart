@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:musicare_host_sdk/metadata.dart' as sdk;
 import 'package:music_are/core/models/media_type.dart';
 import 'package:music_are/core/theme/theme_extension.dart';
-import 'package:music_are/core/widgets/media/cover_fallback.dart';
+import 'package:music_are/core/widgets/media/icon_cover.dart';
 import 'package:music_are/core/widgets/skeletons/shimmer_box.dart';
 
 class MediaCoverImage extends StatelessWidget {
@@ -14,6 +14,7 @@ class MediaCoverImage extends StatelessWidget {
   final BorderRadius? borderRadius;
   final BoxFit fit;
   final bool showLoadingPlaceholder;
+  final IconData? fallbackIcon;
 
   const MediaCoverImage({
     super.key,
@@ -24,6 +25,7 @@ class MediaCoverImage extends StatelessWidget {
     this.borderRadius,
     this.fit = BoxFit.cover,
     this.showLoadingPlaceholder = true,
+    this.fallbackIcon,
   });
 
   static const _fadeDuration = Duration(milliseconds: 180);
@@ -100,8 +102,8 @@ class MediaCoverImage extends StatelessWidget {
         _mosaicUrls(usableImages.map((image) => image.url).toList()),
       );
     } else if (usableImages.isEmpty) {
-      imageWidget = CoverFallback(
-        mediaType: mediaType,
+      imageWidget = IconCover(
+        icon: fallbackIcon ?? mediaType.defaultIcon,
         width: width,
         height: height,
       );
@@ -119,7 +121,11 @@ class MediaCoverImage extends StatelessWidget {
             ? _buildLoadingPlaceholder(context)
             : _buildPreviewImage(context, previewUrl),
         errorWidget: (_, _, _) => previewUrl == null
-            ? CoverFallback(mediaType: mediaType, width: width, height: height)
+            ? IconCover(
+                icon: fallbackIcon ?? mediaType.defaultIcon,
+                width: width,
+                height: height,
+              )
             : _buildPreviewImage(context, previewUrl),
       );
     }
@@ -138,8 +144,11 @@ class MediaCoverImage extends StatelessWidget {
       fadeInDuration: Duration.zero,
       fadeOutDuration: Duration.zero,
       placeholder: (_, _) => _buildLoadingPlaceholder(context),
-      errorWidget: (_, _, _) =>
-          CoverFallback(mediaType: mediaType, width: width, height: height),
+      errorWidget: (_, _, _) => IconCover(
+        icon: fallbackIcon ?? mediaType.defaultIcon,
+        width: width,
+        height: height,
+      ),
     );
   }
 
