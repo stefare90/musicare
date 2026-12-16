@@ -1,30 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:music_are/core/widgets/media/media_card.dart';
 import 'package:music_are/core/widgets/media/media_card_metrics.dart';
 import 'package:music_are/core/widgets/skeletons/shimmer_box.dart';
 
-/// Source-agnostic grid: the caller owns data and pagination ([onLoadMore]),
-/// so search, library and downloads share one implementation.
+/// Paginated grid of cell widgets.
 class PaginatedMediaGrid extends StatelessWidget {
-  final List<Object> items;
-
-  /// Cell-sized widgets pinned before the items (e.g. *Liked Songs*), so a
-  /// special entry shares the grid instead of breaking it with another shape.
-  final List<Widget> leading;
+  final List<Widget> children;
   final bool hasMore;
   final bool isLoadingMore;
   final VoidCallback? onLoadMore;
-  final void Function(Object item)? onItemTap;
   final EdgeInsetsGeometry padding;
 
   const PaginatedMediaGrid({
     super.key,
-    required this.items,
-    this.leading = const [],
+    required this.children,
     this.hasMore = false,
     this.isLoadingMore = false,
     this.onLoadMore,
-    this.onItemTap,
     this.padding = const EdgeInsets.all(MediaCardMetrics.edgeInset),
   });
 
@@ -50,7 +41,7 @@ class PaginatedMediaGrid extends StatelessWidget {
             columns,
           );
           final cellHeight = cellWidth + textBlockHeight;
-          final loadedCells = leading.length + items.length;
+          final loadedCells = children.length;
           final remainder = loadedCells % columns;
           final skeletonCount = isLoadingMore
               ? (remainder == 0 ? columns : columns - remainder)
@@ -60,23 +51,13 @@ class PaginatedMediaGrid extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: padding,
             gridDelegate: delegate,
-            itemCount: leading.length + items.length + skeletonCount,
+            itemCount: children.length + skeletonCount,
             itemBuilder: (context, index) {
-              if (index < leading.length) {
-                return leading[index];
-              }
-              final dataIndex = index - leading.length;
-              if (dataIndex >= items.length) {
-                return ShimmerBox(
-                  width: cellWidth,
-                  height: cellHeight,
-                  borderRadius: BorderRadius.circular(MediaCardMetrics.radius),
-                );
-              }
-              final item = items[dataIndex];
-              return MediaCard(
-                item: item,
-                onTap: onItemTap != null ? () => onItemTap!(item) : null,
+              if (index < children.length) return children[index];
+              return ShimmerBox(
+                width: cellWidth,
+                height: cellHeight,
+                borderRadius: BorderRadius.circular(MediaCardMetrics.radius),
               );
             },
           );

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:musicare_host_sdk/metadata.dart';
-import 'package:music_are/core/router/app_navigator.dart';
 import 'package:music_are/features/library/presentation/utils/track_actions.dart';
+import 'package:music_are/core/widgets/media/media_card.dart';
 import 'package:music_are/core/widgets/media/paginated_media_grid.dart';
 import 'package:music_are/core/widgets/media/track_list_tile.dart';
 import 'package:music_are/features/player/presentation/cubit/player_cubit.dart';
@@ -67,29 +67,35 @@ class CategoryResultsView extends StatelessWidget {
 
       case SearchCategory.albums:
         return PaginatedMediaGrid(
-          items: state.albumResults?.items ?? [],
           hasMore: state.hasMore,
           isLoadingMore: state.isLoadingMore,
           onLoadMore: () => context.read<SearchCubit>().loadMore(),
-          onItemTap: (item) => AppNavigator.toMediaDetail(context, item),
+          children: MediaCard.list(
+            context,
+            state.albumResults?.items ?? [],
+          ),
         );
 
       case SearchCategory.artists:
         return PaginatedMediaGrid(
-          items: state.artistResults?.items ?? [],
           hasMore: state.hasMore,
           isLoadingMore: state.isLoadingMore,
           onLoadMore: () => context.read<SearchCubit>().loadMore(),
-          onItemTap: (item) => AppNavigator.toMediaDetail(context, item),
+          children: MediaCard.list(
+            context,
+            state.artistResults?.items ?? [],
+          ),
         );
 
       case SearchCategory.playlists:
         return PaginatedMediaGrid(
-          items: state.playlistResults?.items ?? [],
           hasMore: state.hasMore,
           isLoadingMore: state.isLoadingMore,
           onLoadMore: () => context.read<SearchCubit>().loadMore(),
-          onItemTap: (item) => AppNavigator.toMediaDetail(context, item),
+          children: MediaCard.list(
+            context,
+            state.playlistResults?.items ?? [],
+          ),
         );
     }
   }

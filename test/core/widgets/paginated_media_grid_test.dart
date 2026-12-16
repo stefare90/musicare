@@ -11,9 +11,8 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: PaginatedMediaGrid(
-            leading: List.generate(4, (_) => const SizedBox()),
-            items: const [],
             isLoadingMore: true,
+            children: List.generate(4, (_) => const SizedBox()),
           ),
         ),
       ),
@@ -36,8 +35,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: PaginatedMediaGrid(
-            leading: List.generate(4, (_) => const SizedBox()),
-            items: const [],
+            children: List.generate(4, (_) => const SizedBox()),
           ),
         ),
       ),

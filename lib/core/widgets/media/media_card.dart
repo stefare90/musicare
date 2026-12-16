@@ -1,17 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:music_are/core/models/media_item_metadata.dart';
+import 'package:music_are/core/router/app_navigator.dart';
 import 'package:music_are/core/theme/theme_extension.dart';
 import 'package:music_are/core/widgets/media/media_card_metrics.dart';
 import 'package:music_are/core/widgets/media/media_cover_image.dart';
 
 class MediaCard extends StatelessWidget {
-  final Object item;
+  final Object? item;
+  final MediaItemMetadata? metadata;
   final VoidCallback? onTap;
 
   /// Fixed width of the card; `null` fills the (width-bounded) parent.
   final double? width;
 
-  const MediaCard({super.key, required this.item, this.onTap, this.width});
+  const MediaCard({super.key, required this.item, this.onTap, this.width})
+    : metadata = null;
+
+  const MediaCard.fromMetadata({
+    super.key,
+    required this.metadata,
+    this.onTap,
+    this.width,
+  }) : item = null;
+
+  static List<MediaCard> list(BuildContext context, Iterable<Object> items) => [
+    for (final item in items)
+      MediaCard(
+        item: item,
+        onTap: () => AppNavigator.toMediaDetail(context, item),
+      ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +48,7 @@ class MediaCard extends StatelessWidget {
   }
 
   Widget _buildCard(BuildContext context, double? cardWidth) {
-    final meta = MediaItemMetadata.from(item);
+    final meta = metadata ?? MediaItemMetadata.from(item);
     final subtitle = meta.getFormattedSubtitle(context);
     final textBlockHeight = MediaCardMetrics.textBlockHeight(context);
 
@@ -51,6 +69,7 @@ class MediaCard extends StatelessWidget {
               child: MediaCoverImage(
                 images: meta.images,
                 mediaType: meta.mediaType,
+                fallbackIcon: meta.coverIcon,
                 width: cardWidth,
                 height: cardWidth,
               ),

@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/l10n/app_localizations.dart';
+import 'package:music_are/core/models/media_item_metadata.dart';
+import 'package:music_are/core/models/media_type.dart';
 import 'package:music_are/core/theme/app_theme.dart';
+import 'package:music_are/core/widgets/media/icon_cover.dart';
 import 'package:music_are/core/widgets/media/media_card.dart';
 import 'package:music_are/core/widgets/media/media_card_metrics.dart';
 import 'package:music_are/core/widgets/media/media_cover_image.dart';
@@ -113,6 +116,56 @@ void main() {
 
       expect(find.text('Chill Vibes'), findsOneWidget);
       expect(find.text('Playlist • Dan'), findsOneWidget);
+    });
+
+    testWidgets('MediaCard.list wraps each item with a tap handler', (
+      tester,
+    ) async {
+      final album = buildAlbum();
+      late BuildContext ctx;
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: Builder(
+            builder: (context) {
+              ctx = context;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+
+      final cards = MediaCard.list(ctx, [album]);
+
+      expect(cards, hasLength(1));
+      expect(cards.single.item, same(album));
+      expect(cards.single.onTap, isNotNull);
+    });
+
+    testWidgets('fromMetadata renders an artwork-less collection card', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestableWidget(
+          child: SizedBox(
+            width: MediaCardMetrics.rowCardWidth,
+            height: 300.0,
+            child: MediaCard.fromMetadata(
+              metadata: const MediaItemMetadata(
+                title: 'Liked Songs',
+                mediaType: MediaType.playlist,
+                subtitle: '',
+                coverIcon: Icons.favorite_rounded,
+              ),
+              onTap: () {},
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Liked Songs'), findsOneWidget);
+      expect(find.text('Playlist'), findsOneWidget);
+      final cover = tester.widget<IconCover>(find.byType(IconCover));
+      expect(cover.icon, Icons.favorite_rounded);
     });
 
     for (final scale in [1.0, 1.3, 1.5, 2.0]) {

@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:musicare_host_sdk/metadata.dart';
 import 'package:music_are/core/l10n/l10n_extension.dart';
 import 'package:music_are/core/models/section_state.dart';
-import 'package:music_are/core/router/app_navigator.dart';
+import 'package:music_are/core/widgets/media/media_card.dart';
 import 'package:music_are/core/widgets/media/paginated_media_grid.dart';
 import 'package:music_are/core/widgets/media/section_slot.dart';
 import 'package:music_are/core/widgets/skeletons/skeleton_media_grid.dart';
@@ -27,12 +27,11 @@ class LibraryAlbumsTab extends StatelessWidget {
         emptyIcon: Icons.album_rounded,
         onRetry: () => context.read<LibraryCubit>().loadAll(),
         contentBuilder: (context, result) => PaginatedMediaGrid(
-          items: result.items,
           hasMore: result.items.length < result.total,
           isLoadingMore: section.isLoading,
           onLoadMore: () =>
               context.read<LibraryCubit>().loadMore(LibrarySection.albums),
-          onItemTap: (item) => AppNavigator.toMediaDetail(context, item),
+          children: MediaCard.list(context, result.items),
         ),
       ),
     );
