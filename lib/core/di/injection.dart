@@ -44,7 +44,7 @@ import 'package:music_are/features/plugin/metadata/data/services/metadata_plugin
 import 'package:music_are/features/plugin/shared/data/services/plugin_auth_controller.dart';
 import 'package:music_are/features/plugin/shared/presentation/services/plugin_auth_presenter.dart';
 import 'package:musicare_host_sdk/audio.dart';
-import 'package:musicare_host_sdk/lyrics.dart' show LyricsClient;
+import 'package:musicare_host_sdk/lyrics.dart';
 import 'package:musicare_runtime_host/musicare_runtime_host.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -134,11 +134,23 @@ RuntimeServices initRuntimeDependencies(
     preferences: preferences,
     isUnsupported: (error) => error is AudioUnsupportedException,
   );
+  final lyricsAuth = PluginAuthController(
+    available: () => lyricsEngine.hasLyrics,
+    activePluginId: () => lyricsEngine.activeManifest?.id,
+    flow: AuthFlow(
+      caller: lyricsClient,
+      presenter: authPresenter,
+      toException: (error) =>
+          LyricsPluginException.fromPayload(error.toJson()),
+    ),
+    preferences: preferences,
+    isUnsupported: (error) => error is LyricsUnsupportedException,
+  );
 
   final registry = PluginRegistry([
     PluginEntry(lifecycle: metadataLifecycle, auth: metadataAuth),
     PluginEntry(lifecycle: audioLifecycle, auth: audioAuth),
-    PluginEntry(lifecycle: lyricsLifecycle),
+    PluginEntry(lifecycle: lyricsLifecycle, auth: lyricsAuth),
   ]);
   final catalog = GitHubTopicCatalog(networkService: NetworkService());
   final manager = PluginManager(

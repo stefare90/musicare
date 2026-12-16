@@ -99,6 +99,7 @@ void main() {
 
       expect(engine.hasLyrics, isTrue);
       expect(engine.activePort, 9767);
+      expect(engine.activeManifest?.id, 'org.musicare.lyrics.test');
       expect(engine.activeManifest?.name, 'LRCLIB Lyrics');
       expect(client.loadedCodeDir, dir);
       expect(client.loadedDataDir, '${tempDir.path}/data');
