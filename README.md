@@ -5,6 +5,52 @@
 
 > Music are the plugins. We are the player.
 
+## 📱 For users
+
+**MusicAre** is an Android music player powered by plugins: the app owns the interface, the queue and native playback, while Home sections, search, the library, audio streams and optional lyrics come from plugins you can install, update or replace inside the app. The official setup uses **MusicBrainz / ListenBrainz** for metadata, **YouTube Audio Source** for playback and **LRCLIB** for lyrics.
+
+**Requirements:** Android 7.0 (API 24) or newer, and an internet connection for the plugin catalog, metadata and streaming.
+
+### Install
+1. Download the latest `MusicAre-<version>.apk` from the [Releases page](https://github.com/stefare90/musicare/releases).
+2. Open the APK. Android asks to allow installs from this source; Play Protect may ask to install without scanning. Accept both, then open **MusicAre**.
+
+### First launch
+Onboarding downloads plugins from their GitHub release catalogs: the **Metadata** plugin (MusicBrainz & ListenBrainz) and the **Audio Source** plugin (YouTube Audio Source) are required; the **Lyrics** plugin (LRCLIB Lyrics) is optional and can be skipped (you can install or replace it later from Settings). To use your ListenBrainz library, listening history and scrobbling, open **Settings → Plugins → MusicBrainz & ListenBrainz → Account** and sign in; search, browsing and playback work without an account.
+
+### Screenshots
+Click any screenshot to open it at full size (dark theme with Absolute black).
+
+<table align="center">
+  <tr>
+    <td align="center"><a href="documents/screenshots/home.png"><img src="documents/screenshots/home.png" alt="Home screen" width="120"></a><br><sub>Home</sub></td>
+    <td align="center"><a href="documents/screenshots/search.png"><img src="documents/screenshots/search.png" alt="Search screen" width="120"></a><br><sub>Search</sub></td>
+    <td align="center"><a href="documents/screenshots/library.png"><img src="documents/screenshots/library.png" alt="Library" width="120"></a><br><sub>Library</sub></td>
+    <td align="center"><a href="documents/screenshots/full_player.png"><img src="documents/screenshots/full_player.png" alt="Full player" width="120"></a><br><sub>Full player</sub></td>
+    <td align="center"><a href="documents/screenshots/artist.png"><img src="documents/screenshots/artist.png" alt="Artist page" width="120"></a><br><sub>Artist</sub></td>
+    <td align="center"><a href="documents/screenshots/album.png"><img src="documents/screenshots/album.png" alt="Album page" width="120"></a><br><sub>Album</sub></td>
+    <td align="center"><a href="documents/screenshots/lyrics_translation.png"><img src="documents/screenshots/lyrics_translation.png" alt="Lyrics with translation" width="120"></a><br><sub>Lyrics</sub></td>
+  </tr>
+</table>
+
+### What you can do
+- **Home** shows sections built by the active metadata plugin (e.g. *Created For You* and *Mood Playlists*): tap a card to open the playlist or use its play button. The mini-player stays above the navigation bar across the three tabs.
+- **Search** covers songs, albums, artists and playlists in one box; filter the results with the category chips (*All*, *Songs*, *Albums*, *Artists*, *Playlists*) and tap any track to play it.
+- **Library** keeps your saved playlists, albums and artists in sync with your account and pins *Liked Songs* (Play all, shuffle, swipe to remove). *Downloads* is available from the Library toolbar.
+- **Album, playlist and artist pages** have a cover header, *Play all* / *Shuffle* actions and the track list; tap a track to play it, or use its ⋮ menu for *Play next*, *Add to queue*, *Start radio*, *Save to favorites*, *Add to playlist*, *Share* and *Go to album/artist*.
+- **Full player** (swipe up the mini-player) has artwork, seek bar, transport, shuffle, repeat, the queue sheet, track options and the lyrics button. Playback continues in the background with a media notification and lock-screen/headset controls; when the queue runs out with **Infinite music** on, similar tracks keep playing.
+- **Lyrics** loads from the optional lyrics plugin: synchronized lines scroll with the music and highlight the current line, and tapping a line seeks to it. With a plugin that supports translation, the floating button opens a language menu and shows the translation under the original lines (on demand).
+- **Settings** (gear on any root screen): **Appearance** (System/Light/Dark, accent colour, Absolute black), **Playback** (Infinite music), **Plugins** (installed versions, check for update, update, reinstall, replace from catalog), **App language**, **Application** (app version, in-app updates, About/License) and **Support → Logs** (the local, in-memory event log with copy/clear; secrets are redacted).
+
+### Updates
+- **Plugins**: open **Settings → Plugins**, choose a plugin and tap *Check for update*; a startup prompt also offers available plugin updates. On the same page you can *Reinstall* the active version or *Replace* the plugin from the catalog.
+- **App**: MusicAre checks for a new release on launch and offers an in-app update. **Settings → Application → App version** shows the installed build, lets you check manually, download and verify the APK (SHA-256, signature and version code) and opens the Android installer. Plugins, account, preferences and library are preserved across an update.
+
+### License and feedback
+MusicAre is free and open source under the **GNU General Public License v3.0** (`GPL-3.0-only` — see [LICENSE](LICENSE) and the [License](#-license) section; releases up to `1.4.2` remain BSD-3-Clause). Report bugs or request features on [GitHub Issues](https://github.com/stefare90/musicare/issues); for a problem, copy the relevant entries from **Settings → Support → Logs** (values are redacted on the device before copying).
+
+---
+
 `MusicAre` is an extensible, flexible, and lightweight music playback application. The core concept is straightforward: **the host application handles the visual user interface, navigation, track queue, and native audio playback, while all music metadata (tracks, albums, artists, search, playlists) and audio streams are provided by dynamic, hot-swappable external plugins.**
 
 The application supports three distinct plugins:
