@@ -7,7 +7,7 @@
 
 ## 📱 For users
 
-**MusicAre** is an Android music player powered by plugins: the app owns the interface, the queue and native playback, while Home sections, search, the library, audio streams and optional lyrics come from plugins you can install, update or replace inside the app. The official setup uses **MusicBrainz / ListenBrainz** for metadata, **YouTube Audio Source** for playback and **LRCLIB** for lyrics.
+**MusicAre** is an Android music player powered by plugins: the app owns the interface, the queue and native playback, while Home sections, search, the library, audio streams and optional lyrics come from plugins you can install, update or replace inside the app.
 
 **Requirements:** Android 7.0 (API 24) or newer, and an internet connection for the plugin catalog, metadata and streaming.
 
@@ -16,7 +16,7 @@
 2. Open the APK. Android asks to allow installs from this source; Play Protect may ask to install without scanning. Accept both, then open **MusicAre**.
 
 ### First launch
-Onboarding downloads plugins from their GitHub release catalogs: the **Metadata** plugin (MusicBrainz & ListenBrainz) and the **Audio Source** plugin (YouTube Audio Source) are required; the **Lyrics** plugin (LRCLIB Lyrics) is optional and can be skipped (you can install or replace it later from Settings). To use your ListenBrainz library, listening history and scrobbling, open **Settings → Plugins → MusicBrainz & ListenBrainz → Account** and sign in; search, browsing and playback work without an account.
+Onboarding downloads plugins from their GitHub release catalogs: the **Metadata** and **Audio Source** plugins are required; the **Lyrics** plugin is optional and can be skipped (you can install or replace it later from Settings). To connect an account for your library, listening history and scrobbling, open the active metadata plugin in **Settings → Plugins** and sign in from its account section; search, browsing and playback work without an account.
 
 ### Screenshots
 Click any screenshot to open it at full size (dark theme with Absolute black).
@@ -34,7 +34,7 @@ Click any screenshot to open it at full size (dark theme with Absolute black).
 </table>
 
 ### What you can do
-- **Home** shows sections built by the active metadata plugin (e.g. *Created For You* and *Mood Playlists*): tap a card to open the playlist or use its play button. The mini-player stays above the navigation bar across the three tabs.
+- **Home** shows sections built by the active metadata plugin (e.g. charts, new releases or personalized mixes): tap a card to open the playlist or use its play button. The mini-player stays above the navigation bar across the three tabs.
 - **Search** covers songs, albums, artists and playlists in one box; filter the results with the category chips (*All*, *Songs*, *Albums*, *Artists*, *Playlists*) and tap any track to play it.
 - **Library** keeps your saved playlists, albums and artists in sync with your account and pins *Liked Songs* (Play all, shuffle, swipe to remove). *Downloads* is available from the Library toolbar.
 - **Album, playlist and artist pages** have a cover header, *Play all* / *Shuffle* actions and the track list; tap a track to play it, or use its ⋮ menu for *Play next*, *Add to queue*, *Start radio*, *Save to favorites*, *Add to playlist*, *Share* and *Go to album/artist*.
