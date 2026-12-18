@@ -7,7 +7,7 @@
 
 ## 📱 For users
 
-**MusicAre** is an Android music player powered by plugins: the app owns the interface, the queue and native playback, while Home sections, search, the library, audio streams and optional lyrics come from plugins you can install, update or replace inside the app.
+**MusicAre** is an Android music music streaming player powered by Python plugins: the app owns the interface, the queue and native playback, while Home sections, search, the library, audio streams and optional lyrics come from plugins you can install, update or replace inside the app.
 
 **Requirements:** Android 7.0 (API 24) or newer, and an internet connection for the plugin catalog, metadata and streaming.
 
